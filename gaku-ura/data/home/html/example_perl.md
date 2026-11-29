@@ -40,7 +40,7 @@ gMain(GKR_DIR);
 &#9;<q># do something...</q>
 &#9;<b>return</b> <u>0</u>;
 }
-<u>1</u>
+<u>1</u>;
 <s>__END__</s>
 </pre></code>
 これで学裏ライブラリは読み込めました。
@@ -276,6 +276,8 @@ gaku-ura/main/[プロジェクト名].pm
 &#9;}
 &#9;<b>return</b> <u>0</u>;
 }
+<u>1</u>;
+<s>__END__</s>
 </pre></code>
 
 ## GakuUraSQL.pm<!id GakuUraSQL>
