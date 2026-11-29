@@ -10,35 +10,35 @@
 		<div class="tab">
 			<p>学裏にようこそ。</p>
 			<p>ver{VERSION}</p>
-			<h2>チェックリスト</h2>
+			<h2>セットアップガイド</h2>
 			<ol>
-				<li>gaku-ura lib の配布ファイルを全て公開ディレクトリに配置しましたか</li>
-				<li>gaku-uraディレクトリとその配下のパーミッションを、phpが書き換えや実行が出来るように設定しましたか</li>
-				<li>設定ファイルの書き換え - gaku-ura/conf/gaku-ura.conf の各項目を確認</li>
+				<li>ドキュメントルート以下の書き込み権限をPHPやCGIに与えてください。(レンタルサーバーの場合は不要です。)</li>
+				<li>/gaku-ura 以下を、外部からアクセスできないようにしてください。(/gaku-ura/.htaccess が有効なことを確認し、暇があれば全てのファイルパーミッションを調整。)</li>
+				<li>設定ファイル(/gaku-ura/conf/gaku-ura.conf)を確認・追記</li>
 				<li>管理機能の設定 - <a href="users/">新規登録・ログイン</a>をする</li>
-				<li>管理権限の設定 - gaku-ura/data/users/user_list.tsv 対象ユーザーのadmin列を4にする</li>
+				<li>管理権限の設定 - gaku-ura/data/users/user_list.tsv 最高権限に設定したいユーザーのadmin列を4に変更する</li>
+				<li><a href="?Page=conf">設定項目一覧</a></li>
 			</ol>
 		</div>
 		<input type="radio" name="name" id="tips" class="tab_in">
-		<label for="tips">小技</label>
+		<label for="tips">ライブラリ</label>
 		<div class="tab">
-			<h2>php</h2>
-			<p>gaku-ura/conf ディレクトリには共通部分のソースコードがありますが、便利なライブラリでもあります。</p>
-			<p>index.phpのようにgaku-ura/main ディレクトリのphpを呼び出し、gaku-ura/main に本体のphpを作ってgaku-ura/conf内のライブラリを使うと簡単に共通html/cssテンプレートを使う準備が整います。</p>
-			<p><br></p>
-			<h2>css/javascript</h2>
-			<p>疑似命令で他のファイルをincludeしたりできます。</p>
-			<p><br></p>
-			<h2>html/md</h2>
-			<p>GakuUra::htmlf()を使って出力するhtmlには、疑似命令で読み込むcss/javascriptや、タイトル・説明・検索インデックスなどを指定出来ます。</p>
-			<p>また、html/mdファイル中の「{KEY}」が、'KEY'がキーの連想配列をGakuUra::htmlf()で指定すると、対応する値に置換される機能もあります。</p>
-			<p>これらの設定は、index.php(トップページ)で使うファイルには既に構成済みです。</p>
-			<p><br></p>
-			<p>詳細はgaku-ura配布ページからご確認を。</p>
+			<p>特に、 <b>/gaku-ura/conf, gaku-ura/data/default/lib</b> 以下のファイルたちがライブラリです。</p>
+			<p>ライブラリとして一部の関数を使うことも、フレームワークとして使うこともできます。</p>
+			<p>gaku-ura9.9.0以降から、phpだけではなくperlのモジュールも追加されます。php版とperl版を両方使う場合は、.htaccessなどでDirectoryIndexの順番を変えます。</p>
+			<h2>使用方法一覧</h2>
+			<ul>
+				<li><a href="?Page=example_php">php</a></li>
+				<li><a href="?Page=example_perl">perl</a></li>
+				<li><a href="?Page=example_javascript">javascript</a></li>
+				<li><a href="?Page=example_css">css</a></li>
+				<li><a href="?Page=example_text">html/md</a></li>
+			</ul>
 		</div>
 		<input type="radio" name="name" id="about" class="tab_in">
 		<label for="about">about</label>
 		<div class="tab">
+			<p>これは、学裏ライブラリの初期ページです。</p>
 			<p><a href="?Page=about">about</a>ページが同封されています。</p>
 		</div>
 	</div>

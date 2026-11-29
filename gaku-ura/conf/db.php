@@ -1,5 +1,5 @@
 <?php
-#gaku-ura9.7.17
+#gaku-ura9.8.22
 /*
  * このファイルはスタンドアロンで動作します。conf.phpに依存しません
  * データベースの操作
@@ -31,7 +31,7 @@ class GakuUraSQL{
 						$fp = fopen($this->dbname, 'r');
 						$l = fgets($fp);
 						fclose($fp);
-						if ($l==='' && !str_starts_with($l, 'SQLite format ')){
+						if ($l!=='' && !str_starts_with($l, 'SQLite format ')){
 							$this->error_msg = 'is not DB file';
 							$this->is_connect = false;
 						}
@@ -150,7 +150,6 @@ class GakuUraSQL{
 	public function get_cols_info(string $table):array{
 		$a = [];
 		if(!$this->table_exists($table)) return [];
-		if(!in_array($table,$this->get_tables(),true)) return false;
 		try{
 			if ($this->dbtype === 'sqlite'){
 				$r = $this->h->query("PRAGMA table_info({$table});");
@@ -170,7 +169,7 @@ class GakuUraSQL{
 		return array_keys($this->get_cols_info($table));
 	}
 	#列の情報をSQL文に使える引数文字列の配列で取得
-	public function get_cols_type(string $table, bool $add_ext=false):array{
+	public function get_cols_type(string $table):array{
 		$i = $this->get_cols_info($table);
 		if($i===[]) return [];
 		$a = [];
@@ -187,20 +186,19 @@ class GakuUraSQL{
 	}
 	#行を取得 (table名, [取得する列, 条件式, 条件式のプレースホルダーリスト, 列名を指定して並び替え, 昇順])
 	public function get_rows(string $table, array $cols=[], string $where='', array $where_fmt=[], string $sort='', bool $reverse=false):array{
-		$a = [];
-		if(!$this->table_exists($table)) return $a;
+		if(!$this->table_exists($table)) return [];
+		$cl = $this->get_cols($table);
+		$c = ['*'];
+		if ($cols !== []){
+			$c = [];
+			foreach($cols as $i)if(in_array($i,$cl,true)) $c[]=$i;
+		}
+		if($where!=='') $where=' WHERE '.$where;
+		if ($sort!=='' && in_array($sort,$cl,true)){
+			$sort = ' ORDER BY '.$sort.' ';
+			$sort .= $reverse?'DESC':'ASC';
+		}
 		try{
-			$cl = $this->get_cols($table);
-			$c = ['*'];
-			if ($cols !== []){
-				$c = [];
-				foreach($cols as $i)if(in_array($i,$cl,true)) $c[]=$i;
-			}
-			if($where!=='') $where=' WHERE '.$where;
-			if ($sort!=='' && in_array($sort,$cl,true)){
-				$sort = ' ORDER BY '.$sort.' ';
-				$sort .= $reverse?'DESC':'ASC';
-			}
 			$p = $this->h->prepare("SELECT ".implode(',',$c)." FROM {$table}{$where}{$sort};");
 			$p->execute($where_fmt);
 			$rows = [];
@@ -215,25 +213,25 @@ class GakuUraSQL{
 	#例: 'table_name', ['key1'=>'value1','key2'=>value2], 'id=?', [$id]
 	public function change_row(string $table, array $replace, string $where='', array $where_fmt=[]):bool{
 		if(!$this->table_exists($table)) return false;
+		if($where!=='') $where=' WHERE '.$where;
+		$b = [];
+		$s = [];
+		$is_dict = false;
+		foreach ($where_fmt as $k=>$v){
+			if((int)$k!==$k) $is_dict=true;
+		}
+		if ($is_dict){
+			foreach ($replace as $k=>$v){
+				$s[] = "{$k}=:{$k}";
+				$b[':'.$k] = $v;
+			}
+		} else {
+			foreach ($replace as $k=>$v){
+				$s[] = "{$k}=?";
+				$b[] = $v;
+			}
+		}
 		try{
-			if($where!=='') $where=' WHERE '.$where;
-			$b = [];
-			$s = [];
-			$is_dict = false;
-			foreach ($where_fmt as $k=>$v){
-				if((int)$k!==$k) $is_dict=true;
-			}
-			if ($is_dict){
-				foreach ($replace as $k=>$v){
-					$s[] = "{$k}=:{$k}";
-					$b[':'.$k] = $v;
-				}
-			} else {
-				foreach ($replace as $k=>$v){
-					$s[] = "{$k}=?";
-					$b[] = $v;
-				}
-			}
 			$p = $this->h->prepare("UPDATE {$table} SET ".implode(',',$s)."{$where};");
 			if($where_fmt!==[]) $b=array_merge($b, $where_fmt);
 			$p->execute($b);
@@ -258,8 +256,8 @@ class GakuUraSQL{
 	#行を削除 whereを指定しないと全部削除
 	public function remove_row(string $table, string $where='', array $where_fmt=[]):bool{
 		if(!$this->table_exists($table)) return false;
+		if($where!=='') $where=' WHERE '.$where;
 		try{
-			if($where!=='') $where=' WHERE '.$where;
 			$p = $this->h->prepare("DELETE FROM {$table}{$where};");
 			$p->execute($where_fmt);
 			return true;
@@ -272,7 +270,7 @@ class GakuUraSQL{
 	public function append_col(string $table, string $name, string $type):bool{
 		if(!$this->table_exists($table)) return false;
 		try{
-			$this->exec("ALTER TABLE {$table} ADD COLUMN {$name} {$type};");
+			$this->h->exec("ALTER TABLE {$table} ADD COLUMN {$name} {$type};");
 			return true;
 		}catch(Exception $e){
 			$this->error_msg = $e->getMessage();
@@ -283,7 +281,7 @@ class GakuUraSQL{
 	public function remove_col(string $table, string $name):bool{
 		if(!$this->table_exists($table)) return false;
 		try{
-			$this->exec("ALTER TABLE {$table} DROP COLUMN {$name};");
+			$this->h->exec("ALTER TABLE {$table} DROP COLUMN {$name};");
 			return true;
 		}catch(Exception $e){
 			$this->error_msg = $e->getMessage();
@@ -302,9 +300,9 @@ class GakuUraSQL{
 		$l = 0;
 		foreach($rows as $r)if(($c=count($r))>$l) $l=$c;
 		if ($first_is_col){
-			foreach($rows[0]as$i) $col[]=str_replace(' ','_',str_replace(')','',str_replace('(','_',$i)));
+			foreach($rows[0]as$i) $col[]=str_replace([' ','(',')'],'_',$i);
 			for($i=count($col);$i<$l;++$i) $col[]='C'.$i;
-			$idi = array_search('id', $col, true);
+			$idi = array_search($this->id_col, $col, true);
 			if ($idi !== false){
 				--$l;
 				unset($col[$idi]);
@@ -388,6 +386,12 @@ class GakuUraSQL{
 			$this->error_msg = $e->getMessage();
 			return false;
 		}
+	}
+	#終了
+	public function finish():bool{
+		$this->h = null;
+		$this->is_connect = false;
+		return true;
 	}
 }
 

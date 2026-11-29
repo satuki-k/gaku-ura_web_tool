@@ -1,0 +1,49 @@
+#!include ../../../home/css/document.css;
+
+[id]:target{
+	background:#ff0;
+	color:000;
+}
+
+.code{
+	font-family:sans-serif;
+	background:#fff;
+	color:#000;
+	display:block;
+}
+.code pre{
+	overflow-x:scroll;
+	tab-size:2;
+}
+.pg_function{
+	font-weight:bold;
+	font-family:sans-serif;
+	color:#000;
+}
+.pg_function b, .pg_type, .code b{
+	font-weight:bold;
+	color:#00f;
+}
+.pg_function i, .pg_val, .code i{
+	font-weight:normal;
+	font-style:normal;
+	color:#0a3;
+}
+.pg_function s, .pg_str, .code s{
+	font-weight:bold;
+	text-decoration:none;
+	color:#f83;
+}
+.pg_function u, .pg_int, .code u{
+	font-family:serif;
+	font-weight:normal;
+	text-decoration:none;
+	color:#0b0;
+}
+.pg_function q:before, .code q:before, .pg_function q:after, .code q:after{
+	content:"";
+}
+.pg_function q, .pg_comment, .code q{
+	font-weight:normal;
+	color:#f00;
+}

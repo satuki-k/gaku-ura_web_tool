@@ -6,7 +6,7 @@
  * phpはfastcgi動作確認を行っていません。
 */
 #gaku-ura標準lib
-const GAKU_URA_VERSION = '9.8.21';
+const GAKU_URA_VERSION = '9.8.22';
 const WEEK_LIST = [
 	'ja'=>['日','月','火','水','木','金','土'],
 	'en'=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
@@ -429,34 +429,39 @@ function to_html(string $text):string{
 	}
 	foreach (['~~'=>'del','**'=>'b','```'=>'blockquote','`'=>'code','*'=>'i'] as $w=>$t){
 		$l = strlen($w);
-		while (($b=strpos($r,$w))!==false && ($a=strpos($r,$w,$b+$l))!==false){
+		$i = 0;
+		while (($b=strpos($r,$w,$i))!==false && ($a=strpos($r,$w,$b+$l))!==false){
 			$s = substr($r, 0, $b);
 			$c = substr($r, $b+$l, $a-$b-$l);
 			$g = substr($r, $a+$l);
-			$r = $s.'<'.$t.'>'.$c.'</'.$t.'>'.$g;
+			$m = '<'.$t.'>'.$c.'</'.$t.'>';
+			$r = $s.$m.$g;
+			$i = $b+strlen($m);
 		}
 	}
-	for ($i=0;$i!==false&&($c=subrpos('|','》',substr($r,$i)))!=='';$i=strpos($r,'|',$i+1)){
+	for ($i=0;$i!==false&&($c=subrpos('|','》',substr($r,$i)))!=='';$i=strpos($r,'|',$i)){
 		if (count($l=explode('《',$c)) === 2){
-			$r = str_replace('|'.$c.'》', '<ruby><rb>'.$l[0].'</rb><rt>'.$l[1].'</rt></ruby>', $r);
+			$t = '<ruby><rb>'.$l[0].'</rb><rt>'.$l[1].'</rt></ruby>';
+			$r = str_replace('|'.$c.'》', $t, $r);
+			$i += strlen($t);
+		} else {
+			$i += strlen($c)+strlen('》');
 		}
 	}
-	for ($j=5;$j--;){
-		$k = $j?$j:'';
-		for ($i=0;$i!==false&&($c=subrpos('<over'.$k.'>','</over'.$k.'>',substr($r,$i)))!=='';$i=strpos($r,'<over'.$k.'>',$i+6)){
-			if (count($l=explode('<>',$c)) === 2){
-				$r = str_replace('<over'.$k.'>'.$c.'</over'.$k.'>', '<span style="display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;"><span style="padding:0 .5em;">'.$l[0].'</span><span style="padding:0 .5em;border-top:solid 1px #111;" class="over">'.$l[1].'</span></span>', $r);
-			}
+	while (($p=subrpos('<over>','</over>',$r)) !== ''){
+		if (($i=strrpos($p,'<over>')) !== false){
+			$p = substr($p, $i+6);
 		}
+		$d = explode('<>', $p, 2);
+		$r = str_replace('<over>'.$p.'</over>', '<span style="display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;"><span style="padding:0 .5em;">'.$d[0].'</span><span style="padding:1px .5em;border-top:solid 1px #111;" class="over">'.$d[1].'</span></span>', $r);
 	}
-	while (($p=subrpos('<math>','</math>',$r))!==''){
-		$q = '';
-		foreach (preg_split('/\b/',$p) as $i){
-			$o = explode('_', $i);
-			if(count($o)===2&&$o[0]!==''&&$o[1]!=='') $i=$o[0].'<sub>'.$o[1].'</sub>';
-			$q .= $i;
-		}
-		$r=str_replace('<math>'.$p.'</math>','<span style="display:inline-block;" class="math">'.$q.'</span>',$r);
+	while (($p=subrpos('<math>','</math>',$r)) !== ''){
+		$q = $p;
+		$q = preg_replace('/(_)(\w+)/', '<sub>$2</sub>', $q);
+		$q = preg_replace('/(_)(\()([^)]+)(\))/', '<sub>$3</sub>', $q);
+		$q = preg_replace('/(\^)(\w+)/', '<sup>$2</sup>', $q);
+		$q = preg_replace('/(\^)(\()([^)]+)(\))/', '<sup>$3</sup>', $q);
+		$r = str_replace('<math>'.$p.'</math>', $q, $r);
 	}
 	return $r;
 }
@@ -699,7 +704,7 @@ class GakuUra{
 		$h = $this->u_root;
 		$u = urldecode($_SERVER['REQUEST_URI']??'');
 		$f = $this->d_root.$u;
-		if(http_response_code()===500&&is_file($f)&&str_starts_with(get($f,'#!/',1))) chmod($f,0745);
+		if($is404&&is_file($f)&&str_starts_with(get($f,1),'#!')) chmod($f,0745);
 		if($is404) http_response_code(404);
 		foreach (explode(' ',$this->config['error.moved_list']??'') as $m){
 			if (($e=strpos($m,'=>')) && ($k=trim(substr($m,0,$e))) && $u===$k){
@@ -776,7 +781,6 @@ class GakuUra{
 			$o = $this->d_root.'/'.$f;
 			if (!file_exists($s)){
 				$r = 3;
-				is_file($o)?unlink($o):rmdir_all($o);
 				if($reduced!==null) $reduced[]=$f;
 				continue;
 			}

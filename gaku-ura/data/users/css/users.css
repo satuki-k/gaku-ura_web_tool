@@ -39,9 +39,11 @@ button:hover{
 .menu{
 	border:double 4px;
 	position:relative;
+	height:calc(100vh - 8em - 32px);
 }
 .menu .nav{
 	display:flex;
+	height:1em;
 }
 .menu .nav a{
 	display:block;
@@ -49,7 +51,7 @@ button:hover{
 	text-align:center;
 }
 .tab{
-	min-height:calc(100vh - 8em - 32px);
+	min-height:calc(100% - 1em);
 	padding:1em;
 }
 .logout{
@@ -65,15 +67,16 @@ button:hover{
 
 /* tab in tab */
 #message{
-	padding:0;
+	padding:1em 0;
 }
 #message .tabs{
 	flex-direction:column;
-	height:calc(100vh - 8em - 32px);
+	height:calc(100vh - 10.5em - 32px);
 }
 #message .tab{
 	overflow-y:scroll;
 	width:calc(100% - 5em);
+	height:100%;
 	padding-top:0;
 }
 #message .tab_in + label{

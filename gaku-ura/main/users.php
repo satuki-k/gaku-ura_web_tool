@@ -39,6 +39,7 @@ function upload(array $fk, string $to, object &$user, array &$user_data, array &
 	$t = $fk['tmp_name']??$fk[0];
 	$n = $fk['name']??$fk[1];
 	if ($t && (int)($fk['error']??$fk[2])===0 && is_file($t) && not_empty($n) && $user->permitted($to,$user_data,true,false)){
+		if(!file_exists(dirname($to))) mkdir(dirname($to),0777,true);
 		move_uploaded_file($t,$to);
 		$l = get($to, 1);
 		if ($l && str_starts_with($l,'#!/')){
@@ -367,9 +368,8 @@ function main(string $from):int{
 						for ($i = 0;$i < $c;++$i){
 							$t = $_FILES[$k]['tmp_name'][$i];
 							$n = $_FILES[$k]['name'][$i]??'';
-							$f = $current_dir.'/'.dirname($_FILES[$k]['full_path'][$i]??'');
-							if($f&&!file_exists($f)) mkdir($f,0777,true);
-							upload([$t,$n,$_FILES[$k]['error'][$i]], $f.'/'.$n, $user, $user_data, $perm_list);
+							$f = $current_dir.'/'.($_FILES[$k]['full_path'][$i]??$n);
+							upload([$t,$n,$_FILES[$k]['error'][$i]], $f, $user, $user_data, $perm_list);
 						}
 					} else {
 						upload($_FILES[$k], $current_dir.'/'.$n, $user, $user_data, $perm_list);
@@ -389,7 +389,7 @@ function main(string $from):int{
 						$fp = fopen($tn,'r');
 						$n = h($_FILES['file']['name']);
 						if($p=strpos($n,'.')) $n=substr($n,0,$p);
-						foreach(['.','-']as$i) $n=str_replace($i,'',$n);
+						$n = str_replace(['.','-'], '', $n);
 						$a = [];
 						$sep = str_ends_with($n,'.tsv')?"\t":',';
 						while(($l=fgetcsv($fp,9999999,$sep,'"',''))!==false) $a[]=$l;
@@ -399,6 +399,7 @@ function main(string $from):int{
 					}
 					#削除とtable切替を同時に行うと切替の優先で意図しない削除を防止
 					if ($g->table_exists($table)){
+						$g->finish();
 						return exit_mv('./?Dir='.$uri_dir.'&File='.$dbname.'&Menu='.$submit.'&table='.$table);
 					}
 					if ($current_table === ''){
@@ -408,6 +409,7 @@ function main(string $from):int{
 					#table削除
 					if (($_POST['remove_table']??'')==='true' && not_empty($current_table)){
 						$g->remove_table($current_table);
+						$g->finish();
 						return exit_mv('./?Dir='.$uri_dir.'&File='.$dbname.'&Menu='.$menu);
 					}
 					#SQL文実行
@@ -417,6 +419,7 @@ function main(string $from):int{
 						header('Content-Description:File Transfer');
 						header('Content-Disposition:attachment;filename="'.$current_table.'.csv"');
 						echo $g->export($current_table);
+						$g->finish();
 						return 0;
 					}
 					if (not_empty($sql)){
@@ -427,10 +430,12 @@ function main(string $from):int{
 								foreach($l as $k=>$v) echo "$k:$v\n";
 								echo "\n";
 							}
+							$g->finish();
 							return 0;
 						}
 						if ($r === false){
 							echo $g->error_msg;
+							$g->finish();
 							return 0;
 						}
 					}
@@ -476,6 +481,7 @@ function main(string $from):int{
 						}
 					}
 					if($is_add) $g->append_row($current_table,$add);
+					$g->finish();
 					return exit_mv('./?Dir='.$uri_dir.'&File='.basename($dbname).'&Menu='.$submit.'&table='.$current_table);
 				}
 			} elseif ($submit==='upgrade' && $user_data['admin']>=4 && str_starts_with($conf->d_root,$c_root) && isset($_POST['reupgrade'])){
