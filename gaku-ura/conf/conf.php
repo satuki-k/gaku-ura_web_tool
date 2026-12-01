@@ -169,7 +169,7 @@ function copy_path(string $dir, string $to, array $skip=[]):bool{
 		if ($i!=='.' && $i!=='..'){
 			$f = $d.'/'.$i;
 			$o = $t.'/'.$i;
-			foreach($skip as $s)if($o===$s) continue 2;
+			if(in_array($o,$skip,true)) continue;
 			if(is_dir($f)){
 				if(!copy_path($f,$o,$skip)) return false;
 			} elseif (!copy($f,$o)){
@@ -496,8 +496,7 @@ class GakuUra{
 	private string $system_dir;
 	public const GAKU_URA_FILES = [
 		'index.php','404.php','css','js','users','gaku-ura/conf','gaku-ura/main',
-		'gaku-ura/description.txt','gaku-ura/.htaccess','gaku-ura/data/description.txt',
-		'gaku-ura/data/404','gaku-ura/data/default','gaku-ura/data/users'];
+		'gaku-ura/.htaccess','gaku-ura/data/404','gaku-ura/data/default','gaku-ura/data/users'];
 	public const UPGRADE_IGNORE = [
 		'gaku-ura/conf/gaku-ura.conf','gaku-ura/data/default/default.html',
 		'gaku-ura/data/default/default.css','gaku-ura/data/users/html/custom',
@@ -750,7 +749,7 @@ class GakuUra{
 	}
 	#学裏ライブラリの上書き展開
 	public function upgrade(string $tar_gz, ?array &$reduced=null):int{
-		if(!is_file($tar_gz)||mime_content_type($tar_gz)!=='application/gzip') return 1;
+		if(!is_file($tar_gz)) return 1;
 		$l = 'gaku-ura_upgrade';
 		$this->file_lock($l);
 		$m = $this->system_dir.'/tmp';

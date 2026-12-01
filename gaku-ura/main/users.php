@@ -509,6 +509,8 @@ function main(string $from):int{
 						$m = '失敗(cannot extract)';
 					} elseif ($r === 3){
 						$m = '警告(ファイル:'.implode(',',$d).' は廃止されました)';
+					} elseif ($r === 4){
+						$m = '失敗(permission denied)';
 					}
 					$m .= ' status:'.$r;
 					if ($r===0 || $r===3){

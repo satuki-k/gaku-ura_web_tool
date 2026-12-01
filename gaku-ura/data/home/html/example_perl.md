@@ -73,6 +73,7 @@ index.plで呼び出すのは**mainではなくgMainに**なっていますが�
 
 #### perl専用関数
 * <span class="pg_function">module_exists($name):<b>bool</b></span> @INCに$namdモジュールが存在するか確認。
+* <span class="pg_function">move_uploaded_file($from,$to):<b>bool</b></span> アップロードしたファイルを移動移動する。
 * <span class="pg_function">min(@array):<b>int</b></span> 最小値を取得。
 * <span class="pg_function">max(@array):<b>int</b></span> 最大値を取得。
 * <span class="pg_function">index_p($string,$search,$offset):<b>int</b></span> $searchの直前に「\\」がある場合をスキップした文字列検索。$searchが見つからない場合は-1を返す。
