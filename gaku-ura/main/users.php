@@ -1,5 +1,4 @@
 <?php
-#gaku-ura9.8.20
 require __DIR__ .'/../conf/db.php';
 require __DIR__ .'/../conf/conf.php';
 require __DIR__ .'/../conf/users.php';
