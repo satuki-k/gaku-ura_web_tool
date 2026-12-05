@@ -342,7 +342,7 @@ function js_out(string $file, bool $minify=true):string{
 			foreach (explode("\n",$j) as $i){
 				for ($k=0,$q='',$p='',$n=strlen($i)-1;$k<$n;++$k,$p=$i[$k]){
 					if ($q){
-						if($q===$i[$k]&&$i[$k]!==$p) $q='';
+						if($q===$i[$k]&&$p!=='\\') $q='';
 					} elseif (in_array($i[$k],['"',"'"],true)){
 						$q = $i[$k];
 					} elseif (substr($i,$k,2)==='//'){
@@ -352,7 +352,7 @@ function js_out(string $file, bool $minify=true):string{
 				}
 				$t .= trim($i);
 			}
-			$r .= preg_replace('/(\s*)([,={}()\[\]?!&-+<>:;*\/])(\s*)/', '$2', $t);
+			$r .= preg_replace('/(\s*)([,={}()\[\]\?!&<>:;*\/+-])(\s*)/', '$2', $t);
 		} else {
 			$r .= $j;
 		}
