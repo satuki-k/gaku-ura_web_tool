@@ -81,6 +81,8 @@ index.plで呼び出すのは**mainではなくgMainに**なっていますが�
 * <span class="pg_function">trim($string):<b>string</b></span> phpのtrim関数と互換。
 * <span class="pg_function">to_int($string):<b>int</b></span> phpのintキャストと互換。
 * <span class="pg_function">substr_count($string,$search):<b>int</b></span> phpのsubstr_countと互換。
+* <span class="pg_function">str_starts_with($haystack,$needle):<b>bool</b></span> phpのstr_starts_withと互換。
+* <span class="pg_function">str_ends_with($haystack,$needle):<b>bool</b></span> phpのstr_ends_withと互換。
 * <span class="pg_function">urldecode($string):<b>string</b></span> phpのurldecodeと互換。
 * <span class="pg_function">urlencode($string):<b>string</b></span> phpのurlencodeと互換。
 * <span class="pg_function">date($format,$time=time()):<b>string</b></span> phpのdateと互換。

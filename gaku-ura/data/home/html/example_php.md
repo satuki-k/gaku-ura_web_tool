@@ -157,17 +157,12 @@ gaku-uraフレームワークの一つとして、cssやjsのレンダリング�
 * <a href="?Page=example_css">cssライブラリ</a>
 
 **#!include filename;**の形式でファイルを埋め込むことができます。filenameの拡張子に応じて親ディレクトリが変わります。
-<table>
-	<thead>
-		<tr><th colspan="3">相対パス変換表</th></tr>
-	</thead>
-	<tbody>
-		<tr><th>includeファイル</th><th>相対パス</th><th>先頭に「/」または「\/」</th></tr>
-		<tr><td>.css</td><td>/gaku-ura/data/default/lib/css</td><td>/ (GakuUra::d_root)</td></tr>
-		<tr><td>.js</td><td>/gaku-ura/data/default/lib/js</td><td>/ (GakuUra::d_root)</td></tr>
-		<tr><td>それ以外</td><td>/gaku-ura/data</td><td>/ (GakuUra::d_root)</td></tr>
-	</tbody>
-</table>
+** 相対パス変換表 **
+| includeファイル | 相対パス | 先頭に「/」または「\/」 |
+|-------------------|----------|-------------------------|
+| .css | /gaku-ura/data/default/lib/css | / (GakuUra::d_root) |
+| .js | /gaku-ura/data/default/lib/js | / (GakuUra::d_root) |
+| それ以外 | /gaku-ura/data | / (GakuUra::d_root) |
 
 ## users.php<!id users>
 ユーザー登録やログインチェックなどを行うクラスです。
@@ -218,13 +213,11 @@ gaku-uraフレームワークの一つとして、cssやjsのレンダリング�
 
 ### user_data.tsvの形式<!id user_list_file>
 列は、下記以外に増やしても良いです。
-<table>
-	<tr><th>**列名**</th><th>id</th><th>name</th><th>mail</th><th>passwd</th><th>admin</th><th>profile</th><th>enable</th></tr>
-	<tr><td>説明</td><td>「id+1」が行番号と等しくなるようにする</td><td>ユーザー名</td><td>メールアドレス</td><td>bcryptなどでハッシュ化したパスワード</td><td>権限レベル。デフォルト値は0。最高権限は4</td><td>プロフィール</td><td>0にすると、ログイン出来なくなる。</td></tr>
-	<tr><td>例1</td><td>1</td><td>アリス</td><td></td><td>$2y$12$.....</td><td>4</td><td>こんにちは。</td><td>1</td></tr>
-	<tr><td>例2</td><td>2</td><td>ボブ</td><td>bob@bob.com</td><td>$2y$12$.....</td><td>2</td><td></td><td>1</td></tr>
-	<tr><td>例3</td><td>3</td><td>キャロル</td><td></td><td>$2y$12$.....</td><td>3 groupA groupB</td><td></td><td>1</td></tr>
-</table>
+| 列名 |   id   |    name    |   mail   |  passwd  |   admin   |   profile   |  enable  |
+| 説明 | 「id+1」が行番号と等しくなるようにする | ユーザー名 | メールアドレス | bcryptなどでハッシュ化したパスワード | 権限レベル。デフォルト値は0。最高権限は4 | プロフィール | 0にすると、ログイン出来なくなる。 |
+| 例1 | 1 | アリス |  | $2y$12$..... | 4 | こんにちは。 | 1 |
+| 例2 | 2 | ボブ | bob@bob.com | $2y$12$..... | 2 |  | 1 |
+| 例3 | 3 | キャロル |  | $2y$12$..... | 3 groupA groupB |  | 1 |
 
 ### サンプル
 gaku-ura/main/[プロジェクト名].php

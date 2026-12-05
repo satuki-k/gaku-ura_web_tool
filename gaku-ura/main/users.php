@@ -1,5 +1,4 @@
 <?php
-#gaku-ura9.8.20
 require __DIR__ .'/../conf/db.php';
 require __DIR__ .'/../conf/conf.php';
 require __DIR__ .'/../conf/users.php';
@@ -112,7 +111,7 @@ function main(string $from):int{
 			} elseif ($submit === 'user_info' && list_isset($_POST,['user_name','mail','new_passwd','profile'])){
 				if(!$user->user_exists($_POST['user_name'])) $user_data['name']=$_POST['user_name'];
 				if(!$user->is_auth_mail&&!$user->user_exists('',$_POST['mail'])) $user_data['mail']=$_POST['mail'];
-				if(not_empty($_POST['new_passwd'])) $user_data['passwd']=password_hash($_POST['new_passwd'],PASSWORD_BCRYPT);
+				if(not_empty($_POST['new_passwd'])) $user_data['passwd']=password_hash($_POST['new_passwd'],PASSWORD_DEFAULT);
 				$user_data['profile'] = str_replace("\n", '&#10;', $_POST['profile']);
 				$g = array_slice($user_data['group'],1);
 				$a = $_POST['group']??'';

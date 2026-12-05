@@ -6,7 +6,7 @@
  * phpはfastcgi動作確認を行っていません。
 */
 #gaku-ura標準lib
-const GAKU_URA_VERSION = '9.8.22';
+const GAKU_URA_VERSION = '9.9.0_php';
 const WEEK_LIST = [
 	'ja'=>['日','月','火','水','木','金','土'],
 	'en'=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
@@ -319,7 +319,7 @@ function css_out(string $file):string{
 		$r = file_get_contents($file);
 	}
 	remove_comment_rows($r);
-	return preg_replace('/(\s*(,|:|;|{|})\s*)/', '$2', row($r));
+	return preg_replace('/(\s*)([,:;{}])(\s*)/', '$2', row($r));
 }
 #js軽量化
 function js_out(string $file, bool $minify=true):string{
@@ -340,19 +340,19 @@ function js_out(string $file, bool $minify=true):string{
 			remove_comment_rows($j);
 			$t = '';
 			foreach (explode("\n",$j) as $i){
-				for ($k=0,$q='',$n=strlen($i)-1;$k<$n;++$k){
+				for ($k=0,$q='',$p='',$n=strlen($i)-1;$k<$n;++$k,$p=$i[$k]){
 					if ($q){
-						if($q===$i[$k]) $q='';
+						if($q===$i[$k]&&$p!=='\\') $q='';
 					} elseif (in_array($i[$k],['"',"'"],true)){
 						$q = $i[$k];
-					} elseif (substr($i,$k,2)==='//' && !$q){
+					} elseif (substr($i,$k,2)==='//'){
 						$i = substr($i, 0, $k);
 						break;
 					}
 				}
 				$t .= trim($i);
 			}
-			$r .= preg_replace('/(\s*(,|=|{|}|\(|\)|[|]|\?|!|\&|-|\+|<|>|:|;|\*|\/)\s*)/', '$2', $t);
+			$r .= preg_replace('/(\s*)([,={}()\[\]\?!&<>:;*\/+-])(\s*)/', '$2', $t);
 		} else {
 			$r .= $j;
 		}
@@ -372,49 +372,83 @@ function to_html(string $text):string{
 	remove_comment_rows($text,'<!--','-->');
 	foreach(['|'=>124,'《'=>12298,'》'=>12299,'*'=>42,'#'=>35,'"'=>34,"'"=>39,'`'=>96,'~'=>126,'\\'=>92]as$k=>$v) $text=str_replace("\\$k","&#$v;",$text);
 	$rows = explode("\n", str_replace("\\\n",'',lf($text)));
+	if($rows[count($rows)-1]) $rows[]='';
 	$r = '';
-	for ($ol=0,$ul=0,$len=count($rows),$j=0;$j < $len;++$j){
+	for ($ol=0,$ul=0,$tbl=0,$col=0,$len=count($rows),$j=0;$j < $len;++$j){
+		$chk = 0;
+		$pr = '';
 		$l = trim($rows[$j]);
+		if (str_starts_with($l,'|') && str_ends_with($l,'|')){
+			$l = substr($l,1,-1);
+			if(str_replace(['|',':','-'],'',$l)==='') continue;
+			if (!$tbl){
+				$col = 0;
+				$th = explode('|', $l);
+				$wd = strlen(implode('',$th));
+				$pr .= '<table><thead><tr>';
+				foreach ($th as $i){
+					++$col;
+					$pr .= '<th width="'.sprintf('%.2f',100*strlen($i)/$wd).'%">'.trim($i).'</th>';
+				}
+				$pr .= '</tr></thead><tbody>';
+			} else {
+				$pr .= '<tr>';
+				$td = explode('|', $l);
+				$cs = $col-count($td);
+				if($cs) $ls=array_pop($td);
+				foreach ($td as $i){
+					$pr .= '<td>'.trim($i).'</td>';
+				}
+				if($cs++) $pr.='<td colspan="'.$cs.'">'.trim($ls).'</td>';
+				$pr .= '</tr>';
+			}
+			++$tbl;
+			$chk = 1;
+		}
 		if (str_starts_with($l,'*') && substr_count($l,'*')%2){
-			if ($ol){
-				$r .= '</ol>';
-				$ol = 0;
-			}
-			if(!$ul) $r.='<ul>';
-			$r .= '<li>'.trim(substr($l,strpos($l,'*')+1)).'</li>';
+			if(!$ul) $pr.='<ul>';
+			$pr .= '<li>'.trim(substr($l,strpos($l,'*')+1)).'</li>';
 			++$ul;
-		} elseif (sscanf($l,'%d',$i)===1 && strpos($l,$i.'. ')===0 && $i>=0){
-			if ($ul){
-				$r .= '</ul>';
-				$ul = 0;
-			}
+			$chk = 2;
+		}
+		if (sscanf($l,'%d',$i)===1 && strpos($l,$i.'. ')===0 && $i>0){
 			if ($i < $ol){
-				$r .= '</ol>';
+				$pr .= '</ol>';
 				$ol = 0;
 			}
-			if(!$ol) $r.='<ol>';
-			$r .= '<li>'.trim(substr($l,strpos($l,$i.'.')+strlen($i.'.'))).'</li>';
+			if(!$ol) $pr.='<ol>';
+			$pr .= '<li>'.trim(substr($l,strpos($l,$i.'.')+strlen($i.'.'))).'</li>';
 			++$ol;
-		} elseif ($ul){
+			$chk = 3;
+		}
+		if ($chk!==1 && $tbl && !str_starts_with($l,'<t')){
+			$r .= '</tbody></table>';
+			$tbl = 0;
+		}
+		if ($chk!==2 && $ul){
 			$r .= '</ul>';
 			$ul = 0;
-		} elseif ($ol){
+		}
+		if ($chk!==3 && $ol){
 			$r .= '</ol>';
 			$ol = 0;
-		} elseif (str_starts_with($l,'#')){
-			for ($i=6;$i > 0;--$i){
-				$p = str_repeat('#', $i);
-				if (substr($l,0,$i) === $p){
-					$h = trim(substr($l, $i));
-					$d = subrpos('<!id ','>', $h);
-					if($d!=='') $d=' id="'.$d.'"';
-					$r .= '<h'.$i.$d.'>'.$h.'</h'.$i.'>';
-					break;
-				}
-			}
-		} elseif (str_starts_with($l,'<')){
+		}
+		if ($chk){
+			$r .= $pr;
+			continue;
+		}
+		if (str_starts_with($l,'#')){
 			$i = 0;
-			foreach (['a','b','del','i','img','q','s','span','u'] as $t){
+			for(;substr($l,$i,1)==='#';++$i);
+			$h = trim(substr($l,$i));
+			$d = subrpos('<!id ','>', $h);
+			if($d!=='') $d=' id="'.$d.'"';
+			$r .= '<h'.$i.$d.'>'.$h.'</h'.$i.'>';
+			continue;
+		}
+		if (str_starts_with($l,'<')){
+			$i = 0;
+			foreach (['a','b','del','i','q','s','u'] as $t){
 				if (substr($l,1,strlen($t)) === $t){
 					$i = 1;
 					break;
