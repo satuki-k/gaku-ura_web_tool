@@ -37,38 +37,36 @@ gaku-ura/data/default/default.html や、GakuUra::htmlの引数または「#!opt
 
 通常のhtmlと何ら変わりません。しかし、**かならずhead、title、bodyタグが含まれる**必要があります。これらを目印に追加のhtmlを挿入する処理が行われることがあるためです。
 また、「{」と「}」で囲まれた文字列は、以下のように置換されます。
-<table>
-	<tr><th>マクロ</th><th>置換内容</th></tr>
-	<tr><td>&#123;TITLE&#125;</td><td>記事タイトル</td></tr>
-	<tr><td>&#123;SITE_TITLE&#125;</td><td><a href="?Page=conf">gaku-ura.conf</a>で指定したtitleの値。</td></tr>
-	<tr><td>&#123;DESCRIPTION&#125;</td><td>GakuUra::html関数の第二引数や、html/md中に「#!option description」で設定した値。metaタグに設置する。</td></tr>
-	<tr><td>&#123;CONTENT&#125;</td><td>GakuUra::html関数の第三引数や、GakuUra::htmlf関数でレンダリングされたhtml/mdファイルの内容。bodyタグの中に配置する。</td></tr>
-	<tr><td>&#123;U_ROOT&#125;</td><td><a href="?Page=conf">gaku-ura.conf</a>で設定したu_rootを、前後に「/」が付くように正規化した値。</td></tr>
-	<tr><td>&#123;CSS&#125;</td><td>cssを埋め込む。styleタグの中に設置する。&#123;CSS_URL&#125;がある場合は不要。</td></tr>
-	<tr><td>&#123;CSS_URL&#125;</td><td>cssへのリンク。linkタグに設置する。&#123;CSS&#125;がある場合は不要。</td></tr>
-	<tr><td>&#123;JS&#125;</td><td>javascriptコードを埋め込む。scriptタグに設置する。&#123;JS_URL&#125;がある場合は不要。</td></tr>
-	<tr><td>&#123;JS_URL&#125;</td><td>javascriptへのリンク。scriptタグに設置する。&#123;JS&#125;がある場合は不要。</td></tr>
-	<tr><td>&#123;NONCE&#125;</td><td>scriptタグのnonce属性に設置する。</td></tr>
-	<tr><td>&#123;GAKU_URA_VERSION&#125;</td><td>gaku-ura libのバージョン</td></tr>
-</table>
+| マクロ |      置換内容      |
+|--------|--------------------|
+| &#123;TITLE&#125; | 記事タイトル |
+| &#123;SITE_TITLE&#125; | <a href="?Page=conf">gaku-ura.conf</a>で指定したtitleの値。 |
+| &#123;DESCRIPTION&#125; | GakuUra::html関数の第二引数や、html/md中に「#!option description」で設定した値。metaタグに設置する。 |
+| &#123;CONTENT&#125; | GakuUra::html関数の第三引数や、GakuUra::htmlf関数でレンダリングされたhtml/mdファイルの内容。bodyタグの中に配置する。 |
+| &#123;U_ROOT&#125; | <a href="?Page=conf">gaku-ura.conf</a>で設定したu_rootを、前後に「/」が付くように正規化した値。 |
+| &#123;CSS&#125; | cssを埋め込む。styleタグの中に設置する。&#123;CSS_URL&#125;がある場合は不要。 |
+| &#123;CSS_URL&#125; | cssへのリンク。linkタグに設置する。&#123;CSS&#125;がある場合は不要。 |
+| &#123;JS&#125; | javascriptコードを埋め込む。scriptタグに設置する。&#123;JS_URL&#125;がある場合は不要。 |
+| &#123;JS_URL&#125; | javascriptへのリンク。scriptタグに設置する。&#123;JS&#125;がある場合は不要。 |
+| &#123;NONCE&#125; | scriptタグのnonce属性に設置する。 |
+| &#123;GAKU_URA_VERSION&#125; | gaku-ura libのバージョン |
 
 ## html/mdファイルのマクロ<!id text>
 <a href="?Page=example_php#GakuUra::htmlf">php版のGakuUra::htmlf</a>や<a href="?Page=example_perl#GakuUra::htmlf">perl版のGakuUra::htmlf</a>で有効になります。
 <span class="pg_function">&lt;!<b>command</b> <b>args...</b>&gt;</span>の形式で指定します。
-<table>
-	<tr><th width="8%">命令</th><th width="15%">第一引数</th><th width="9%">第二引数</th><th width="8%">default</th><th width="35%">説明</th><th width="25%">例</th></tr>
-	<tr><td class="pg_type">include</td><td>css file</td><td></td><td></td><td>cssファイルを追加で適用する。親ディレクトリは「gaku-ura/data/[project_dir]/css」</td><td><span class="pg_function">&lt;!<b>include</b> <s>example.css</s>&gt;</span><br>**複数回適用できません。二回目以降はexample.cssにinclude命令を記述します。**</td></tr>
-	<tr><td class="pg_type">include</td><td>js file</td><td></td><td></td><td>jsファイルを適用する。親ディレクトリは「gaku-ura/data/[project_dir]/js」</td><td><span class="pg_function">&lt;!<b>include</b> <s>example.js</s>&gt;</span><br>**複数回適用できません。二回目以降はexample.jsにinclude命令を記述します。**</td></tr>
-	<tr><td class="pg_type">include</td><td>file</td><td></td><td></td><td>ファイルを埋め込む。親ディレクトリは「gaku-ura/data/[project_dir]/html」</td><td><span class="pg_function">&lt;!<b>include</b> <s>part.html</s>&gt;</span></td></tr>
-	<tr><td class="pg_type">option</td><td>top_page</td><td>0または1</td><td>0</td><td>トップページ用のタイトル整形を行う</td><td><span class="pg_function">&lt;!<b>option</b> <i>top_page</i> <b>1</b>&gt;</span></td></tr>
-	<tr><td class="pg_type">option</td><td>title</td><td>text</td><td>h1タグから検出</td><td>ページタイトルを設定</td><td><span class="pg_function">&lt;!<b>option</b> <i>title</i> <s>早月のサイト</s>&gt;</span></td></tr>
-	<tr><td class="pg_type">option</td><td>description</td><td>text</td><td>pタグから検出</td><td>meta descriptionを設定</td><td><span class="pg_function">&lt;!<b>option</b> <i>description</i> <s>わたしは早月です</s>&gt;</span></td></tr>
-	<tr><td class="pg_type">option</td><td>robots</td><td>0または1</td><td>内部処理に任せる</td><td>meta robotsの設定</td><td><span class="pg_function">&lt;!<b>option</b> <i>robots</i> <b>0</b>&gt;</span></td></tr>
-	<tr><td class="pg_type">option</td><td>css_default_only</td><td>0または1</td><td>0</td><td>includeを指定しなくてもindex.cssを適応するが、これを1に設定すると共通のcssだけが適応される</td><td><span class="pg_function">&lt;!<b>option</b> <i>css_default_only</i> <b>1</b>&gt;</span></td></tr>
-	<tr><td class="pg_type">option</td><td>css_standalone</td><td>0または1</td><td>0</td><td>共通のcssを使わない</td><td><span class="pg_function">&lt;!<b>option</b> <i>css_standalone</i> <b>1</b>&gt;</span></td></tr>
-	<tr><td class="pg_type">option</td><td>js_minify</td><td>0または1</td><td>1</td><td>jsファイルの軽量化を行う</td><td><span class="pg_function">&lt;!<b>option</b> <i>js_minify</i> <b>0</b>&gt;</span></td></tr>
-	<tr><td class="pg_type">option</td><td>template</td><td>html file</td><td>default/default.html</td><td>default.htmlではなく別のを雛形にする。この値の親ディレクトリは「gaku-ura/data」</td><td><span class="pg_function">&lt;!<b>option</b> <i>template</i> <s>default2.html</s>&gt;</span></td></tr>
-</table>
+|    命令    | 第一引数 | 第二引数 |   default   |           説明           |        例        |
+|------------|----------|----------|---------------|-----------------------------|------------------|
+| <span class="pg_type">include</span> | css file |  |  | cssファイルを追加で適用する。親ディレクトリは「gaku-ura/data/[project_dir]/css」 | <span class="pg_function">&lt;!<b>include</b> <s>example.css</s>&gt;</span><br>**複数回適用できません。二回目以降はexample.cssにinclude命令を記述します。** |
+| <span class="pg_type">include</span> | js file |  |  | jsファイルを適用する。親ディレクトリは「gaku-ura/data/[project_dir]/js」 | <span class="pg_function">&lt;!<b>include</b> <s>example.js</s>&gt;</span><br>**複数回適用できません。二回目以降はexample.jsにinclude命令を記述します。** |
+| <span class="pg_type">include</span> | file |  |  | ファイルを埋め込む。親ディレクトリは「gaku-ura/data/[project_dir]/html」 | <span class="pg_function">&lt;!<b>include</b> <s>part.html</s>&gt;</span> |
+| <span class="pg_type">option</span> | top_page | 0または1 | 0 | トップページ用のタイトル整形を行う | <span class="pg_function">&lt;!<b>option</b> <i>top_page</i> <b>1</b>&gt;</span> |
+| <span class="pg_type">option</span> | title | text | h1タグから検出 | ページタイトルを設定 | <span class="pg_function">&lt;!<b>option</b> <i>title</i> <s>早月のサイト</s>&gt;</span> |
+| <span class="pg_type">option</span> | description | text | pタグから検出 | meta descriptionを設定 | <span class="pg_function">&lt;!<b>option</b> <i>description</i> <s>わたしは早月です</s>&gt;</span> |
+| <span class="pg_type">option</span> | robots | 0または1 | 内部処理に任せる | meta robotsの設定 | <span class="pg_function">&lt;!<b>option</b> <i>robots</i> <b>0</b>&gt;</span> |
+| <span class="pg_type">option</span> | css_default_only | 0または1 | 0 | includeを指定しなくてもindex.cssを適応するが、これを1に設定すると共通のcssだけが適応される | <span class="pg_function">&lt;!<b>option</b> <i>css_default_only</i> <b>1</b>&gt;</span> |
+| <span class="pg_type">option</span> | css_standalone | 0または1 | 0 | 共通のcssを使わない | <span class="pg_function">&lt;!<b>option</b> <i>css_standalone</i> <b>1</b>&gt;</span> |
+| <span class="pg_type">option</span> | js_minify | 0または1 | 1 | jsファイルの軽量化を行う | <span class="pg_function">&lt;!<b>option</b> <i>js_minify</i> <b>0</b>&gt;</span> |
+| <span class="pg_type">option</span> | template | html file | default/default.html | default.htmlではなく別のを雛形にする。この値の親ディレクトリは「gaku-ura/data」 | <span class="pg_function">&lt;!<b>option</b> <i>template</i> <s>default2.html</s>&gt;</span> |
 
 gaku-ura/data/[プロジェクト名]/html 以下に書く場合。
 
@@ -108,6 +106,16 @@ md (htmlも有効だが、見出しや行、太字・斜体・削除線など単
 * ファイル上の改行がそのまま表示(通常のmdは二回改行が必要, 行末に`\\`をつけると改行しない)
 * 「&lt;math&gt;」と「&lt;/math&gt;」で囲まれた間は、数式をパースできます。<math>U=<over>1<>2</over>mv^2</math>
 * &lt;over&gt;分子&lt;&gt;分母&lt;/over&gt;は、<over>分子<>分母</over>に置換されます。
+* 表作成に対応しました。「\|」から始まり「\|」で終わる行はテーブル要素として処理されますが、途中の行で「t」で始まるhtmlタグを記載できます。<br>\
+	\| &nbsp;&nbsp;&nbsp;th&nbsp;&nbsp;&nbsp; \| th \| th \|<br>\
+	\|--------\|---\|---\|<br>\
+	\| td \| td \| td \|<br>\
+	\| td \| td \| td \|<br>これは、
+|    th    | th | th |
+|--------|---|---|
+| td | td | td |
+| td | td | td |
+となります。
 
 サンプル
 <code class="code"><pre>
