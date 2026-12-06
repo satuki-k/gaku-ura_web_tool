@@ -6,7 +6,7 @@
  * phpはfastcgi動作確認を行っていません。
 */
 #gaku-ura標準lib
-const GAKU_URA_VERSION = '9.9.0_php';
+const GAKU_URA_VERSION = '9.9.1_php';
 const WEEK_LIST = [
 	'ja'=>['日','月','火','水','木','金','土'],
 	'en'=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
@@ -825,6 +825,9 @@ class GakuUra{
 		}
 		rmdir_all($m);
 		$this->file_unlock($l);
+		foreach (path_list($this->d_root) as $p){
+			if(!str_starts_with($p,$this->system_dir))foreach(['pl','py','cgi','fcgi']as$i)if(str_ends_with($p,'.'.$i)) chmod($p,0745);
+		}
 		return $r;
 	}
 }
