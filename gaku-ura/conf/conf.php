@@ -825,8 +825,8 @@ class GakuUra{
 		}
 		rmdir_all($m);
 		$this->file_unlock($l);
-		foreach (path_list($d_root) as $p){
-			if(!str_starts_with($p,$system_dir))foreach(['pl','py','cgi','fcgi']as$i)if(str_ends_with($p,'.'.$i)) chmod($p,0745);
+		foreach (path_list($this->d_root) as $p){
+			if(!str_starts_with($p,$this->system_dir))foreach(['pl','py','cgi','fcgi']as$i)if(str_ends_with($p,'.'.$i)) chmod($p,0745);
 		}
 		return $r;
 	}
