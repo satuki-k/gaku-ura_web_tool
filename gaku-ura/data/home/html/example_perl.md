@@ -1,4 +1,5 @@
 <!include code.css>
+<!include code.js>
 <!option robots 0>
 # perlライブラリ
 特に記載ない限り、<a href="?Page=example_php">php版</a>にも同じ機能があります。

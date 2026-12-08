@@ -1,4 +1,5 @@
 <!include code.css>
+<!include code.js>
 <!option robots 0>
 # html/mdのレンダリング
 <a href="?Page=example_php#GakuUra::htmlf">GakuUra::html</a>や<a href="?Page=example_php#GakuUra::htmlf">GakuUra::htmlf</a>を使ったフレームワークについて解説します。

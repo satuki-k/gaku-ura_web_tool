@@ -34,7 +34,7 @@ function fsz(string $f):string{
 	}
 	return $s;
 }
-function upload(array $fk, string $to, object &$user, array &$user_data, array &$perm_list):void{
+function upload(array $fk, string $to, object &$user, array &$user_data):void{
 	$t = $fk['tmp_name']??$fk[0];
 	$n = $fk['name']??$fk[1];
 	if ($t && (int)($fk['error']??$fk[2])===0 && is_file($t) && not_empty($n) && $user->permitted($to,$user_data,true,false)){
@@ -44,7 +44,7 @@ function upload(array $fk, string $to, object &$user, array &$user_data, array &
 		if ($l && str_starts_with($l,'#!/')){
 			chmod($to, 0745);
 		} else {
-			chmod($to, $perm_list['STATIC']);
+			chmod($to, 0644);
 		}
 	}
 }
@@ -368,10 +368,10 @@ function main(string $from):int{
 							$t = $_FILES[$k]['tmp_name'][$i];
 							$n = $_FILES[$k]['name'][$i]??'';
 							$f = $current_dir.'/'.($_FILES[$k]['full_path'][$i]??$n);
-							upload([$t,$n,$_FILES[$k]['error'][$i]], $f, $user, $user_data, $perm_list);
+							upload([$t,$n,$_FILES[$k]['error'][$i]], $f, $user, $user_data);
 						}
 					} else {
-						upload($_FILES[$k], $current_dir.'/'.$n, $user, $user_data, $perm_list);
+						upload($_FILES[$k], $current_dir.'/'.$n, $user, $user_data);
 					}
 				}
 				return exit_mv('./?Dir='.$uri_dir);

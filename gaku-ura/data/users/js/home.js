@@ -38,7 +38,7 @@ async function edit_msg(e){
 	stop_load();
 	const d = this.id;
 	await load_msg();
-	$QS("#"+d+' [type="submit"]').style.display = "none";
+	$ID(d).style.display = "none";
 	$ID("warning").innerHTML = "removing...";
 	const f = new FormData($ID(d));
 	const x = new XMLHttpRequest();
@@ -52,7 +52,7 @@ async function edit_msg(e){
 		}catch{
 			$ID("warning").innerHTML = "error";
 		}
-		$QS("#"+d+' [type="submit"]').style.display = "inline";
+		$ID(d).style.display = "none";
 		setTimeout(clear_warning, 5000);
 	});
 	x.open("POST", location.href);
