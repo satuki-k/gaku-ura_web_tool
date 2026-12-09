@@ -6,7 +6,7 @@
  * phpはfastcgi動作確認を行っていません。
 */
 #gaku-ura標準lib
-const GAKU_URA_VERSION = '9.9.1_php';
+const GAKU_URA_VERSION = '9.9.2_php';
 const WEEK_LIST = [
 	'ja'=>['日','月','火','水','木','金','土'],
 	'en'=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
@@ -138,6 +138,7 @@ function unlink_by_date(string $dir, int $ds):void{
 }
 #パス一覧再帰取得
 function path_list(string $dir):array{
+	$dir = rreplace($dir,'/');
 	if(!is_dir($dir)) return [$dir];
 	$l = [];
 	foreach (scandir($dir) as $d){

@@ -30,10 +30,11 @@
 			<input type="radio" name="msg" id="msg_pin" class="tab_in" checked>
 			<label for="msg_pin"><ruby><rb>全員へ</rb><rt>To everyone</rt></ruby></label>
 			<div class="tab" id="pin_msg">
+				<p>{EDIT_CUSTOM_MSG}</p>
 				<!include custom/custom.html>
 			</div>
 			<input type="radio" name="msg" id="msg_you" class="tab_in">
-			<label for="msg_you"><ruby><rb>貴方へ</rb><rt>For you</rt></ruby></label>
+			<label for="msg_you"><ruby><rb>貴方宛</rb><rt>For you</rt></ruby></label>
 			<div class="tab">
 				<form method="POST" id="session_form">
 					<input type="hidden" name="csrf_token" value="{CSRF_TOKEN}">

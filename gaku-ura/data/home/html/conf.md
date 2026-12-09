@@ -1,4 +1,5 @@
 <!include code.css>
+<!include code.js>
 <!option robots 0>
 # 設定項目一覧
 gaku-ura/conf/gaku-ura.conf に設定出来る項目です。

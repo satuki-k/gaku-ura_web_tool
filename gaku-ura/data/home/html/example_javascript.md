@@ -1,4 +1,5 @@
 <!include code.css>
+<!include code.js>
 <!option robots 0>
 # javascriptライブラリ
 <a href="?Page=example_php#GakuUra::include_lib">php版GakuUra::include_lib</a>や\
