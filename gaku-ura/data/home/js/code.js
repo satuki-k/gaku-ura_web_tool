@@ -49,7 +49,6 @@ function search(e){
 		const o = document.createElement("li");
 		o.innerHTML = h(hits[k][0]).replace(q,'<b style="color:#ff0;background:#000;">'+q+'</b>');
 		o.onclick = ()=>{
-			/* todo: 移動 */
 			hits[k][1].scrollIntoView();
 			const s = hits[k][1].style.background;
 			hits[k][1].style.background = "#ff0";

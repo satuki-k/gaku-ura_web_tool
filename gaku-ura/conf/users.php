@@ -211,38 +211,34 @@ class GakuUraUser{
 		return true;
 	}
 	#message
-	public function send_message(?string $to, string $msg, int $from):int{
-		$msg_w = row(implode("\t",[$from,time(),self::h($msg)]))."\n";
-		$file = $this->message_dir.'/';
-		$lb = '';
-		if ($to === null){
-			$lb .= '1';
-			$file .= $lb;
-		} else {
-			$snd = $this->user_exists($to);
-			if(!$snd) $snd=$this->user_exists('', $to);
-			if(!$snd) return -1;
-			$lb .= 'to_'.$snd;
-			$file .= $lb;
-		}
+	private function _write_msg(string $lb, string $row):bool{
+		$file = $this->message_dir.'/'.$lb.'.tsv';
 		$lb = self::MESSAGE_LABEL.$lb;
-		$file .= '.tsv';
+		$this->c->file_lock($lb);
 		try{
-			$this->c->file_lock($lb);
 			$old = '';
 			if (is_file($file)){
 				$old = file_get_contents($file);
-				$msg_w = (explode("\t",get($file,1))[0]+1)."\t".$msg_w;
+				$row = (explode("\t",get($file,1))[0]+1)."\t".$row;
 			} else {
-				$msg_w = "1\t".$msg_w;
+				$row = "1\t".$row;
 			}
-			file_put_contents($file, $msg_w.$old, LOCK_EX);
-			$this->c->file_unlock($lb);
+			file_put_contents($file, $row.$old, LOCK_EX);
 		}catch(Exception $e){
 			$this->c->file_unlock($lb);
-			return 1;
+			return false;
 		}
-		return 0;
+		$this->c->file_unlock($lb);
+		return true;
+	}
+	public function send_message(?string $to, string $msg, int $from):int{
+		$row = row(implode("\t",[$from,time(),self::h($msg)]))."\n";
+		if(($to??'')==='') return $this->_write_msg('1',$row)?0:1;
+		$snd = $this->user_exists($to);
+		if(!$snd) $snd=$this->user_exists('', $to);
+		if(!$snd) return -1;
+		$row2 = row(implode("\t",[$from,time(),'<span class="send_copy">[To:'.$to.']</span>(送信済み)<br>'.self::h($msg)]))."\n";
+		return ($this->_write_msg('to_'.$snd,$row)&&($snd==$from||$this->_write_msg('to_'.$from,$row2)))?0:1;
 	}
 	public function delete_message(string $msg_label, int $eid, int $uid):int{
 		$message_file = $this->message_dir.'/'.$msg_label.'.tsv';

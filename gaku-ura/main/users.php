@@ -34,6 +34,11 @@ function fsz(string $f):string{
 	}
 	return $s;
 }
+function choose_group(array $g):string{
+	$o = '';
+	foreach($g as $i)if((int)$i===0&&$i!=='0') $o.='<option>'.$i.'</option>';
+	return $o;
+}
 function upload(array $fk, string $to, object &$user, array &$user_data):void{
 	$t = $fk['tmp_name']??$fk[0];
 	$n = $fk['name']??$fk[1];
@@ -155,8 +160,12 @@ function main(string $from):int{
 			$replace['CSRF_TOKEN'] = $conf->set_csrf_token('user_home');
 			foreach(['name','mail','profile','admin']as$k) $replace[strtoupper($k)]=$user_data[$k];
 			$replace['GROUP0'] = $user_data['group'][1]??'';
-			$replace['GROUP'] = '';
-			foreach(array_slice($user_data['group'],1)as$i) $replace['GROUP'].='<option>'.$i.'</option>';
+			$replace['GROUP'] = choose_group($user_data['group']);
+			$replace['EDIT_CUSTOM_MSG'] = '';
+			$cf = realpath($user->user_dir.'/html/custom');
+			if ($user->permitted($cf.'/custom.html',$user_data,true)){
+				$replace['EDIT_CUSTOM_MSG'] = '<a href="admin/?Dir='.lreplace(lreplace($cf,$user_data['own_path']),'/').'&File=custom.html">編集する</a>';
+			}
 			$a = $user->user_dir.'/html/home_admin.html';
 			$replace['PERMIT'] = 'guest user';
 			if ($user_data['admin']>=$user->admin_revel && is_file($a)){
@@ -707,8 +716,7 @@ function main(string $from):int{
 				}
 			}
 			$replace['FILE_LIST'] = $p;
-			$replace['GROUP'] = '';
-			foreach(array_slice($user_data['group'],1)as$i) $replace['GROUP'].='<option>'.$i.'</option>';
+			$replace['GROUP'] = choose_group($user_data['group']);
 		}
 		if ($is_edit_mode){
 			if ($is_async){
