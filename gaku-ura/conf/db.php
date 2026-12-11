@@ -1,18 +1,15 @@
 <?php
-#gaku-ura9.8.22
-/*
- * このファイルはスタンドアロンで動作します。conf.phpに依存しません
- * データベースの操作
- * 例外処理やデータベースの種類による差異を自動で切り替え
- * sqlite,mysql,mariadbを想定
-*/
+#このファイルはスタンドアロンで動作します。conf.phpに依存しません
+#データベースの操作
+#例外処理やデータベースの種類による差異を自動で切り替え
+#sqlite,mysql,mariadbを想定
 class GakuUraSQL{
 	public string $is_connect;#接続失敗記録を保持
 	public string $error_msg;#例外潰してもエラー文を見たい
 	public string $id_col;#一意idに使う列名(デフォルト:"id")
 	private string $dbtype;
 	private string $dbname;
-	private object $h;#PDOハンドル
+	private ?object $h;#PDOハンドル
 	#データベースの種類, データベースの名前, [ホスト, ユーザー名, パスワード, 追加パラメーター]
 	function __construct(string $dbtype, string $dbname, string $host='', string $user='', string $passwd='', string $opt=''){
 		$this->error_msg = '';
@@ -394,5 +391,4 @@ class GakuUraSQL{
 		return true;
 	}
 }
-
 
