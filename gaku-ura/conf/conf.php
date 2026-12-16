@@ -707,15 +707,22 @@ class GakuUra{
 		remove_comment_rows($c, '<!--','-->');
 		$b = '<!include ';
 		$e = '>';
-		$js = '';
-		$css = $pr.'/css/index.css';
+		$src = ['js'=>'', 'css'=>$pr.'/css/index.css'];
 		while (($p=subrpos($b,$e,$c)) !== ''){
 			$t = $b.$p.$e;
-			if (str_ends_with($p, '.js')){
-				if(file_exists($pr.'/js/'.$p)) $js=$pr.'/js/'.$p;
-			} elseif (str_ends_with($p, '.css')){
-				if(file_exists($pr.'/css/'.$p)) $css=$pr.'/css/'.$p;
-			} elseif (str_ends_with($p,'.html')){
+			$p = lreplace(trim($p),'/');
+			foreach (['js','css'] as $i){
+				if (str_ends_with($p, '.'.$i)){
+					if (is_dir($pr.'/'.$i)){
+						$src[$i] = $pr.'/'.$i.'/'.$p;
+					} elseif (file_exists($pr.'/'.lreplace($p,'../'))){
+						$src[$i] = $pr.'/'.lreplace($p,'../');
+					}
+					$c = str_replace($t, '', $c);
+					continue 2;
+				}
+			}
+			if (str_ends_with($p,'.html')){
 				if(is_file($pr.'/html/'.$p)) $c=str_replace($t,file_get_contents($pr.'/html/'.$p),$c);
 			} elseif (str_ends_with($p,'.md')){
 				if(is_file($pr.'/html/'.$p)) $c=str_replace($t,to_html(file_get_contents($pr.'/html/'.$p)),$c);
@@ -735,9 +742,9 @@ class GakuUra{
 		}
 		remove_comment_rows($c, '<!','>');
 		$s['title'] .= '-';
-		if($s['css_default_only']) $css='';
+		if($s['css_default_only']) $src['css']='';
 		if($s['top_page']) $s['title']='';
-		return $this->html($s['title'],$s['description'],str_replace("\t",'',row($c)),$css,$js, $s['robots'],!$s['css_standalone'],$s['js_minify'],$s['template']);
+		return $this->html($s['title'],$s['description'],str_replace("\t",'',row($c)),$src['css'],$src['js'], $s['robots'],!$s['css_standalone'],$s['js_minify'],$s['template']);
 	}
 	#エラーページ
 	public function not_found(bool $is404=false, string $reason=''):int{
