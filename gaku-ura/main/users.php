@@ -334,15 +334,15 @@ function main(string $from):int{
 					}
 					if((int)($conf->config['login.enable']??0)===1) $url_list[]='users/';
 					$t = '';
-					foreach(array_unique($url_list)as$i) $t.='<url><loc>'.$conf->domain.$i.'</loc></url>'."\n";
+					foreach(array_unique($url_list)as$i) $t.='<url><loc>'.rreplace($conf->domain,'/').$conf->u_root.$i.'</loc></url>'."\n";
 					$s = str_replace('{URL_LIST}', $t, file_get_contents($f));
 					file_put_contents($conf->d_root.$nw, $s, LOCK_EX);
-					return exit_mv('?Dir='.lreplace($c_root,$conf->d_root.'/').'&File='.basename($f).'&Menu=edit');
+					return exit_mv('?Dir='.lreplace(lreplace($c_root,$conf->d_root,'/')).'&File='.basename($f).'&Menu=edit');
 				} elseif ($nw==='/robots.txt'){
 					$s = file_get_contents($template_dir.$nw);
 					$s = str_replace('{DOMAIN}', $conf->domain, $s);
 					file_put_contents($conf->d_root.$nw, $s, LOCK_EX);
-					return exit_mv('?Dir='.lreplace($c_root,$conf->d_root.'/').'&File=robots.txt&Menu=edit');
+					return exit_mv('?Dir='.lreplace(lreplace($c_root,$conf->d_root),'/').'&File=robots.txt&Menu=edit');
 				} elseif (not_empty($name)){
 					if ($nw === 'folder'){
 						foreach(explode('\\',$name)as$n)if(!file_exists($current_dir.'/'.$n)) mkdir($current_dir.'/'.$n,0777,true);
@@ -631,6 +631,7 @@ function main(string $from):int{
 				}
 				$replace['TABLE'] = h($t);
 				foreach($tl as $i) if($i!==$t)$replace['TABLE_LIST'].='<option>'.h($i).'</option>';
+				$g->finish();
 			} else {
 				#編集
 				$is_edit_mode = 1;

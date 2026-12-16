@@ -6,7 +6,7 @@
  * phpはfastcgi動作確認を行っていません。
 */
 #gaku-ura標準lib
-const GAKU_URA_VERSION = '9.9.3_php';
+const GAKU_URA_VERSION = '9.9.4_php';
 const WEEK_LIST = [
 	'ja'=>['日','月','火','水','木','金','土'],
 	'en'=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
@@ -663,8 +663,7 @@ class GakuUra{
 		remove_comment_rows($summary, '<','>');
 		if(!$js) remove_comment_rows($h, '<script ','</script>');
 		$r = [
-		'CSS_URL'=>$this->u_root.'css/?'.lreplace($css,$this->data_dir).($css_default?'':'&STANDALONE'),
-		'JS_URL'=>$this->u_root.'js/?'.lreplace($js,$this->data_dir).($minify?'':'&NOTMINIFY'),
+		'CSS_URL'=>$this->u_root.'css/?','JS_URL'=>$this->u_root.'js/?',
 		'NONCE'=>$this->nonce,'DESCRIPTION'=>self::h(($robots&&not_empty($summary))?$summary:'?'),'TITLE'=>self::h($title),
 		'CONTENT'=>self::h($content),'SITE_TITLE'=>self::h($this->config['title']??'?'),'U_ROOT'=>$this->u_root,'GAKU_URA_VERSION'=>GAKU_URA_VERSION];
 		if ($this->here !== $this->canonical){
@@ -672,8 +671,16 @@ class GakuUra{
 			$robots = false;
 		}
 		if(!$robots) $h=str_replace('<ti','<meta name="robots" content="noindex"><ti',$h);
-		if(strpos($h,'{CSS}')!==false) $r['CSS']=$this->include_lib(($css_default?css_out($this->data_dir.'/default/default.css'):'').css_out($css),'css');
-		if(strpos($h,'{JS}')!==false) $r['JS']=$this->include_lib(js_out($js,$minify),'js');
+		if (strpos($h,'{CSS}') !== false){
+			$r['CSS'] = $this->include_lib(($css_default?css_out($this->data_dir.'/default/default.css'):'').css_out($css),'css');
+		} elseif (file_exists($css)){
+			$r['CSS_URL'] .= lreplace(realpath($css),$this->data_dir).($css_default?'':'&STANDALONE');
+		}
+		if (strpos($h,'{JS}') !== false){
+			$r['JS'] = $this->include_lib(js_out($js,$minify),'js');
+		} elseif (file_exists($js)){
+			$r['JS_URL'] .= lreplace(realpath($js),$this->data_dir).($minify?'':'&NOTMINIFY');
+		}
 		foreach($r as $k=>$v) $h=str_replace('{'.$k.'}',$v,$h);
 		if ($robots && (int)($this->config['seo.enable_ld_json']??0)===1){
 			if ($this->ld_json['@type'] !== 'Person'){
