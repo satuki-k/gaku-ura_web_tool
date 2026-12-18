@@ -1,0 +1,7 @@
+/* ガイドトップページ */
+#!include ../template.css;
+
+.content_list{
+	border:solid 1px;
+}
+

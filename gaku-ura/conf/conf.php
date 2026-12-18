@@ -6,7 +6,7 @@
  * phpはfastcgi動作確認を行っていません。
 */
 #gaku-ura標準lib
-const GAKU_URA_VERSION = '9.9.5_php';
+const GAKU_URA_VERSION = '9.9.6_php';
 const WEEK_LIST = [
 	'ja'=>['日','月','火','水','木','金','土'],
 	'en'=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
@@ -531,7 +531,10 @@ class GakuUra{
 	private string $system_dir;
 	public const GAKU_URA_FILES = [
 		'index.php','404.php','css','js','users','gaku-ura/conf','gaku-ura/main',
-		'gaku-ura/.htaccess','gaku-ura/data/404','gaku-ura/data/default','gaku-ura/data/users'];
+		'gaku-ura/.htaccess','gaku-ura/data/404','gaku-ura/data/default',
+		'gaku-ura/data/users','gaku-ura/data/home/html/GakuUraEX',
+		'gaku-ura/data/home/css/GakuUraEX','gaku-ura/data/home/js/GakuUraEX.js',
+		'gaku-ura/data/home/html/GakuUraEX.html'];
 	public const UPGRADE_IGNORE = [
 		'gaku-ura/conf/gaku-ura.conf','gaku-ura/data/default/default.html',
 		'gaku-ura/data/default/default.css','gaku-ura/data/users/html/custom',

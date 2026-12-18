@@ -3,4 +3,4 @@
 <!option robots 0>
 # hello {VERSION}
 gaku-ura libへようこそ。これは初期ページです。
-<a href="?Page=example">ガイド</a>をご覧ください。
+<a href="?Page=GakuUraEX">ガイド</a>をご覧ください。

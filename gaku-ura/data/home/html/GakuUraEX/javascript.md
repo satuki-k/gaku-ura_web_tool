@@ -1,12 +1,13 @@
-<!include code.css>
-<!include code.js>
+<!include GakuUraEX/code.css>
+<!include GakuUraEX.js>
 <!option robots 0>
+<!option template default/lib/template.html>
 # javascriptライブラリ
-<a href="?Page=example::php#GakuUra::include_lib">php版GakuUra::include_lib</a>や\
-<a href="?Page=example::perl#GakuUra::include_lib">perl版GakuUra::include_lib</a>でレンダリングされます。
-<a href="?Page=example">ガイドへ戻る</a>
+<a href="?Page=GakuUraEX::php#GakuUra::include_lib">php版GakuUra::include_lib</a>や\
+<a href="?Page=GakuUraEX::perl#GakuUra::include_lib">perl版GakuUra::include_lib</a>でレンダリングされます。
+<a href="?Page=GakuUraEX">ガイドへ戻る</a>
 
-* <a href="?Page=example::php#include_lib">読み込み方法</a>
+* <a href="?Page=GakuUraEX::php#include_lib">読み込み方法</a>
 * <a href="#element">element.js</a>
 * <a href="#string">string.js</a>
 * <a href="#keyboard">keyboard.js</a>
