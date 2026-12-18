@@ -2,11 +2,11 @@
 <!include code.js>
 <!option robots 0>
 # cssライブラリ
-<a href="?Page=example_php#GakuUra::include_lib">php版GakuUra::include_lib</a>や\
-<a href="?Page=example_perl#GakuUra::include_lib">perl版GakuUra::include_lib</a>でレンダリングされます。
-<a href="./">トップページへ戻る</a>
+<a href="?Page=example::php#GakuUra::include_lib">php版GakuUra::include_lib</a>や\
+<a href="?Page=example::perl#GakuUra::include_lib">perl版GakuUra::include_lib</a>でレンダリングされます。
+<a href="?Page=example">ガイドへ戻る</a>
 
-* <a href="?Page=example_php#include_lib">読み込み方法</a>
+* <a href="?Page=example::php#include_lib">読み込み方法</a>
 * <a href="#animation">animation.css</a>
 * <a href="#tabs">tabs.css</a>
 

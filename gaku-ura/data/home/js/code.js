@@ -1,5 +1,7 @@
+/* 検索機能 */
 #!include element.js;
 #!include string.js;
+#!include keyboard.js;
 const lang = ($QS("h1")??$QS("title")).textContent.replace(/[^a-zA-Z0-9-\/_]+$/,"").toLowerCase();
 const qid = "__search_command";
 const rid = qid+"_result";
@@ -62,7 +64,14 @@ function search_error(s=0){
 	if(!s) $ID(rid).innerHTML = "";
 	$ID(qid).style.background = s?"#fff":"#f50";
 }
+function focus_input(e){
+	if (isCtrlKey(e) && e.key == "f"){
+		e.preventDefault();
+		$ID(qid).focus();
+	}
+}
 if (lang){
 	mkinput();
+	window.addEventListener("keydown", focus_input);
 }
 

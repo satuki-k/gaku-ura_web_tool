@@ -2,8 +2,8 @@
 <!include code.js>
 <!option robots 0>
 # perlライブラリ
-特に記載ない限り、<a href="?Page=example_php">php版</a>にも同じ機能があります。
-<a href="./">トップページに戻る</a>
+特に記載ない限り、<a href="?Page=example::php">php版</a>にも同じ機能があります。
+<a href="?Page=example">ガイドに戻る</a>
 
 ## 読み込み方法
 * <a href="#use">useによる読み込み</a>
@@ -141,13 +141,13 @@ index.plで呼び出すのは**mainではなくgMainに**なっていますが�
 * <span class="pg_function">js_out($file, $minify=<b>1</b>):<b>string</b></span> jsを軽量化します。デバッグや、行末にセミコロンが無い場合は$minifyを<span class="pg_type">0</span>にしてください。
 * <span class="pg_function">not_empty($string):<b>bool</b></span> 文字列の見た目が空かどうかを判定します。タブや改行、スペース、全角スペースは全部<span class="pg_type">0</span>になります。
 * <span class="pg_function">list_isset(<b>ref</b> $dict, @keys):<b>bool</b></span> ハッシュリファレンス$dict中に、配列@keysの全ての要素が存在するか判定します。
-* <span class="pg_function" id="to_html"><a href="?Page=example_text#md">to_html</a>($text):<b>string</b></span> テキストをマークダウン風に認識してhtmlに変換します。mdの他に、\|漢字\《かんじ\》を|漢字《かんじ》にする機能もあります。
+* <span class="pg_function" id="to_html"><a href="?Page=example::text#md">to_html</a>($text):<b>string</b></span> テキストをマークダウン風に認識してhtmlに変換します。mdの他に、\|漢字\《かんじ\》を|漢字《かんじ》にする機能もあります。
 * <span class="pg_function">get_ip():<b>string</b></span> なるべく正確なipアドレスを取得しようとします。ログ保存などに使い用途であり、セキュリティー対策に使わないでください。
 * <span class="pg_function">exit_mv($to):<b>int</b></span> リダイレクトと終了を同時に行います。厳密には<span class="pg_type">exit</span>する保証が無いので<span class="pg_type">return</span>文と合わせてください。返り値は0です。例: <span class="pg_type">return</span> exit_mv(<span class="pg_str">'./'</span>);
 
 
 ### GakuUra関数とパッケージ変数<!id GakuUra::GakuUra>
-GakuUra関数を実行すると、%_POST、%_GETなどの変数や、パッケージ変数が使えるようになります。<a href="?Page=conf">gaku-ura.conf</a>の読み込みも行われます。
+GakuUra関数を実行すると、%_POST、%_GETなどの変数や、パッケージ変数が使えるようになります。<a href="?Page=example::conf">gaku-ura.conf</a>の読み込みも行われます。
 * <span class="pg_function">GakuUra::GakuUra($GKR_DIR, $nonceを無効化する=<b>0</b>)</span> $GKR_DIRはgaku-uraのパスを指定します。第二引数を1にすると、nonceをヘッダーに指定しなくします。(この設定はgaku-ura.confより優先されます。)
 #### パッケージ変数・関数
 「GakuUra::」を付けてアクセスします。
@@ -157,7 +157,7 @@ GakuUra関数を実行すると、%_POST、%_GETなどの変数や、パッケ�
 * **$GakuUra::data_dir** gaku-ura/data までのパス。
 * **$GakuUra::nonce** CSPヘッダーに設定するnonce値。これが空の場合はnonceが無効になっています。
 * **$GakuUra::config_file** gaku-ura/conf/gaku-ura.conf のパス。
-* **%GakuUra::config** <a href="?Page=conf">gaku-ura.conf</a>を読み込んで連想配列にしたもの。
+* **%GakuUra::config** <a href="?Page=example::conf">gaku-ura.conf</a>を読み込んで連想配列にしたもの。
 * **$GakuUra::here** 今のURL
 * **$GakuUra::url_param** URLパラメーター
 * **$GakuUra::domain** トップリンク。「href="/"」でアクセスして表示されるURLと同じ。
@@ -180,9 +180,9 @@ GakuUra::file_lock(<s>'log_file'</s>);
 <q>#ファイルを開け閉め読み書きするような処理...</q>
 GakuUra::file_unlock(<s>'log_file'</s>);
 </pre></code>
-* <span class="pg_function"><a href="?Page=example_php#include_lib" id="GakuUra::include_lib">GakuUra::include_lib</a>($ソースコード, $mode):<b>string</b></span> $modeはjsかcssを指定します。
+* <span class="pg_function"><a href="?Page=example::php#include_lib" id="GakuUra::include_lib">GakuUra::include_lib</a>($ソースコード, $mode):<b>string</b></span> $modeはjsかcssを指定します。
 * <span class="pg_function">GakuUra::html($タイトル,$説明,$bodyタグの中に入れつhtmlコンテンツ,$cssファイルパス=<s>''</s>,$jsファイルパス=<s>''</s>,$検索エンジンのクロール可否=<b>0</b>,$default.cssを適用するか=<b>1</b>,$jsを軽量化するか=<b>1</b>,$テンプレートhtmlファイル=<b>undef</b>):<b>int</b></span> htmlを表示します。
-* <span class="pg_function"><a href="?Page=example_text#text" id="GakuUra::htmlf">GakuUra::htmlf</a>($project_name,$file_name,<b>ref</b>$replace, $robots=<b>0</b>)</span> htmlを表示します。
+* <span class="pg_function"><a href="?Page=example::text#text" id="GakuUra::htmlf">GakuUra::htmlf</a>($project_name,$file_name,<b>ref</b>$replace, $robots=<b>0</b>)</span> htmlを表示します。
 * <span class="pg_function">GakuUra::not_found($is404=<b>0</b>,$reason=<s>''</s>)</span> エラーページを表示します。自動的にquit()が呼び出されます。例: return GakuUra::not_found(0,'あなたにはアクセス権がありません。');
 * <span class="pg_function">GakuUra::set_csrf_token($name,$最小値=<u>32</u>,$最大値=<u>64</u>):<b>string</b></span> #csrfトークンを設定し、設定したトークンを返します。
 * <span class="pg_function">GakuUra::check_csrf_token($name, $送信されたcsrfトークン, $リファラチェックするか):<b>bool</b></span> csrfトークンの照合をした結果を返します。
@@ -257,7 +257,7 @@ permittedの例:
 * <span class="pg_function">GakuUraUser::delete_message($msg_label, メッセージid, この操作を行うユーザーのid):<b>int</b></span> $msg_labelは、「.tsv」を除いたファイル名を指定します。メッセージidの行を削除しようと試み、成功すれば0、ファイルが無ければ-1、権限が無ければ1を返します。
 
 ### user_data.tsvの形式<!id user_list_file>
-<a href="?Page=example_php#user_list_file">php版と同じです。</a>
+<a href="?Page=example::php#user_list_file">php版と同じです。</a>
 
 ### サンプル
 gaku-ura/main/[プロジェクト名].pm
@@ -286,7 +286,7 @@ gaku-ura/main/[プロジェクト名].pm
 
 ## GakuUraSQL.pm<!id GakuUraSQL>
 データベースを簡単に操作するライブラリです。単純ば操作はSQL文を知らなくても実現でき、プリペアドステートメントやテーブル・カラムのホワイトリスト式により安全な操作ができます。
-DBIモジュールがインストールしてある必要があります。<a href="?Page=example_php#GakuUraSQL">php版</a>と同様にオブジェクト指向で使えます。
+DBIモジュールがインストールしてある必要があります。<a href="?Page=example::php#GakuUraSQL">php版</a>と同様にオブジェクト指向で使えます。
 <code class="code"><pre>
 <b>package</b> GakuUraSQL{
 &#9;<b>sub</b> <b>new</b>($dbtype,$dbname,$host=<s>''</s>,$user=<s>''</s>,$passwd=<s>''</s>,$opt=<s>''</s>):<b>ref</b> <q># コンストラクタです。{'error_msg'=>最後に発生したエラー文,'is_connect'=>接続が継続しているか(0または1),'id_col'=>主キーの名前}形式のハッシュリファレンスを返します。(オブジェクト)</q>
@@ -351,14 +351,14 @@ $g->finish();
 
 ## main/src_link.pm<!id src>
 /js/index.pmと/css/index.pmが、このファイルを使います。
-<a href="?Page=example_php#src">仕様はphp版と同じです。</a>
+<a href="?Page=example::php#src">仕様はphp版と同じです。</a>
 
 ## main/index.pm<!id index>
 ブログのような機能があります。
-<a href="?Page=example_php#index">仕様はphp版と同じです。</a>
+<a href="?Page=example::php#index">仕様はphp版と同じです。</a>
 
 
 ## main/users.php<!id main_users>
 /users、/users/login、/users/login/regist、/users/admin、/users/mail にあるそれぞれのindex.pmがこのファイルを読み込みます。
-<a href="?Page=example_php#main_users">仕様はphp版と同じです。</a>
+<a href="?Page=example::php#main_users">仕様はphp版と同じです。</a>
 
