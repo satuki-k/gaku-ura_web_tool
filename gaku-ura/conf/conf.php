@@ -6,7 +6,7 @@
  * phpはfastcgi動作確認を行っていません。
 */
 #gaku-ura標準lib
-const GAKU_URA_VERSION = '9.9.4_php';
+const GAKU_URA_VERSION = '9.9.5_php';
 const WEEK_LIST = [
 	'ja'=>['日','月','火','水','木','金','土'],
 	'en'=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
@@ -653,11 +653,15 @@ class GakuUra{
 	}
 	#タイトル,説明,bodyタグの中身,[cssファイル,jsファイル,クロール可否,共通css使うか,jsの軽量化,雛形のhtml]
 	public function html(string $title,string $summary,string $content,string $css='',string $js='',bool $robots=false,bool $css_default=true,bool $minify=true,?string $htm=null):int{
-		if(EXITED()) return 0;
-		$htm = $htm??'default/default.html';
-		$f = $this->data_dir.'/'.$htm;
-		if(!is_file($f)) return 1;
-		$h = row(file_get_contents($f))."\n";
+		$h = '';
+		if (str_starts_with($content,'<!DOCTYPE html')){
+			$h = str_replace('{CONTENT}', '', $content);
+		} else {
+			$f = $this->data_dir.'/'.($htm??'default/default.html');
+			if(!is_file($f)) return 1;
+			$h = file_get_contents($f);
+		}
+		$h = row($h);
 		remove_comment_rows($h, '<!--','-->');
 		remove_comment_rows($title, '<','>');
 		remove_comment_rows($summary, '<','>');
@@ -691,15 +695,15 @@ class GakuUra{
 			$j = json_encode($this->ld_json, JSON_UNESCAPED_UNICODE);
 			$h = nreplace($h, '</body>', '<script type="application/ld+json">'.$j.'</script></body>', 1);
 		}
-		echo $h;
+		echo $h."\n";
 		return 0;
 	}
 	#data_dir以下フォルダ名,html・mdファイル名,ファイル中の「{変数}」対応表,クロール可否
 	public function htmlf(string $project_name,?string $file_name,array $replace,bool $robots=false):int{
-		if(EXITED()) return 0;
 		$pr = $this->data_dir.'/'.$project_name;
 		$fn = basename($file_name??'index');
-		$h = $pr.'/html/'.$fn;
+		if(strpos($fn,'::')!==false&&strpos($fn,'.')!==false) return -1;
+		$h = $pr.'/html/'.(str_replace([':','//'],'',str_replace('::','/',$fn)));
 		if(strpos($fn,'.')===false) $h.=is_file($h.'.md')?'.md':'.html';
 		if(!is_file($h)) return -1;
 		$c = file_get_contents($h);
@@ -740,7 +744,6 @@ class GakuUra{
 			$s[$r[0]] = $v;
 			$c = str_replace($b.$p.$e, '', $c);
 		}
-		remove_comment_rows($c, '<!','>');
 		$s['title'] .= '-';
 		if($s['css_default_only']) $src['css']='';
 		if($s['top_page']) $s['title']='';

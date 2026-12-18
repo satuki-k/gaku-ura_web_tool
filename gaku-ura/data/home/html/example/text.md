@@ -2,12 +2,13 @@
 <!include code.js>
 <!option robots 0>
 # html/mdのレンダリング
-<a href="?Page=example_php#GakuUra::htmlf">GakuUra::html</a>や<a href="?Page=example_php#GakuUra::htmlf">GakuUra::htmlf</a>を使ったフレームワークについて解説します。
+<a href="?Page=example::php#GakuUra::htmlf">GakuUra::html</a>や<a href="?Page=example::php#GakuUra::htmlf">GakuUra::htmlf</a>を使ったフレームワークについて解説します。
 php版、perl版共通の内容です。
-<a href="./">トップページに戻る</a>
+<a href="?Page=example">ガイドに戻る</a>
 
 * <a href="#template">テンプレート</a>
 * <a href="#text">html/mdファイルのマクロ</a>
+* <a href="#doctype">テンプレートを回避する</a>
 * <a href="#md">mdファイルの規格</a>
 
 
@@ -41,10 +42,10 @@ gaku-ura/data/default/default.html や、GakuUra::htmlの引数または「#!opt
 | マクロ |      置換内容      |
 |--------|--------------------|
 | &#123;TITLE&#125; | 記事タイトル |
-| &#123;SITE_TITLE&#125; | <a href="?Page=conf">gaku-ura.conf</a>で指定したtitleの値。 |
+| &#123;SITE_TITLE&#125; | <a href="?Page=example::conf">gaku-ura.conf</a>で指定したtitleの値。 |
 | &#123;DESCRIPTION&#125; | GakuUra::html関数の第二引数や、html/md中に「#!option description」で設定した値。metaタグに設置する。 |
 | &#123;CONTENT&#125; | GakuUra::html関数の第三引数や、GakuUra::htmlf関数でレンダリングされたhtml/mdファイルの内容。bodyタグの中に配置する。 |
-| &#123;U_ROOT&#125; | <a href="?Page=conf">gaku-ura.conf</a>で設定したu_rootを、前後に「/」が付くように正規化した値。 |
+| &#123;U_ROOT&#125; | <a href="?Page=example::conf">gaku-ura.conf</a>で設定したu_rootを、前後に「/」が付くように正規化した値。 |
 | &#123;CSS&#125; | cssを埋め込む。styleタグの中に設置する。&#123;CSS_URL&#125;がある場合は不要。 |
 | &#123;CSS_URL&#125; | cssへのリンク。linkタグに設置する。&#123;CSS&#125;がある場合は不要。 |
 | &#123;JS&#125; | javascriptコードを埋め込む。scriptタグに設置する。&#123;JS_URL&#125;がある場合は不要。 |
@@ -53,7 +54,7 @@ gaku-ura/data/default/default.html や、GakuUra::htmlの引数または「#!opt
 | &#123;GAKU_URA_VERSION&#125; | gaku-ura libのバージョン |
 
 ## html/mdファイルのマクロ<!id text>
-<a href="?Page=example_php#GakuUra::htmlf">php版のGakuUra::htmlf</a>や<a href="?Page=example_perl#GakuUra::htmlf">perl版のGakuUra::htmlf</a>で有効になります。
+<a href="?Page=example::php#GakuUra::htmlf">php版のGakuUra::htmlf</a>や<a href="?Page=example::perl#GakuUra::htmlf">perl版のGakuUra::htmlf</a>で有効になります。
 <span class="pg_function">&lt;!<b>command</b> <b>args...</b>&gt;</span>の形式で指定します。
 |    命令    | 第一引数 | 第二引数 |   default   |           説明           |        例        |
 |------------|----------|----------|---------------|-----------------------------|------------------|
@@ -97,9 +98,13 @@ md (htmlも有効だが、見出しや行、太字・斜体・削除線など単
 &lt;!<b>include</b> <s>text/ssi.html</s>&gt;<q>&lt;!-- gaku-ura/data/[プロジェクト名]/html/text/ssi.html を埋め込む --&gt;</q>
 </pre></code>
 
+## テンプレートを回避する<!id doctype>
+htmlやmdファイルの先頭に「&lt;!DOCTYPE html」から開始する文字列を記述すると、そのファイル内容はテンプレートhtmlを使わないでレンダリングされます。
+使用例: 特別なページや、他の設定と隔離したい場合に。
+
 
 ## mdファイルの規格<!id md>
-<a href="?Page=example_php#to_html">php版のto_html関数</a>や<a href="?Page=example_perl#to_html">perl版のto_html関数</a>でパースされます。
+<a href="?Page=example::php#to_html">php版のto_html関数</a>や<a href="?Page=example::perl#to_html">perl版のto_html関数</a>でパースされます。
 * \**斜体*\*, \*\***太字**\*\*, \``クォート`\`, \`\`\`コードブロック\`\`\`, \~\~~~削除線~~\~\~, \#見出し1から\#見出し6
 * 順序リスト, 順序無しリスト (どちらもネストは未定義)
 * `\|振り仮名\《ふりがな\》`を|振り仮名《ふりがな》に置換
@@ -160,4 +165,5 @@ gaku-ura libのmdサンプルです。
 
 </pre></code>
 
-**注意点**: リストの次の行は空行を入れてください。
+
+
