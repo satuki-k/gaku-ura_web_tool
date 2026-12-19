@@ -372,10 +372,10 @@ function to_html(string $text):string{
 	if($text==='') return '';
 	remove_comment_rows($text,'<!--','-->');
 	foreach(['|'=>124,'《'=>12298,'》'=>12299,'*'=>42,'#'=>35,'"'=>34,"'"=>39,'`'=>96,'~'=>126,'\\'=>92]as$k=>$v) $text=str_replace("\\$k","&#$v;",$text);
-	$rows = explode("\n", str_replace("\\\n",'',lf($text)));
 	while (($p=subrpos('```','```',$text)) !== ''){
-		$text = str_replace('```'.$p.'```', '<pre><code>'.str_replace("\t",'&#9;',str_replace(' ','&nbsp;',$p)).'</code></pre>');
+		$text = str_replace('```'.$p.'```','<pre><code>'.str_replace("\t",'&#9;',str_replace(' ','&nbsp;',$p)).'</code></pre>',$text);
 	}
+	$rows = explode("\n", str_replace("\\\n",'',lf($text)));
 	if($rows[count($rows)-1]) $rows[]='';
 	$r = '';
 	for ($ol=0,$ul=0,$tbl=0,$col=0,$tba=[],$len=count($rows),$j=0;$j < $len;++$j){
@@ -404,7 +404,7 @@ function to_html(string $text):string{
 				$td = explode('|', $l);
 				$cs = $col-count($td);
 				if($cs) $ls=array_pop($td);
-				for ($i = 0;$i < $td;++$i){
+				for ($i = 0;$i < count($td);++$i){
 					$a = $tba[$i]??'left';
 					$pr .= '<td align="'.$a.'" style="text-align:'.$a.';">'.trim($td[$i]).'</td>';
 				}
@@ -452,7 +452,7 @@ function to_html(string $text):string{
 			$h = trim(substr($l,$i));
 			$d = subrpos('<!id ','>', $h);
 			if($d!=='') $d=' id="'.$d.'"';
-			$r .= '<h'.$i.$d.'>'.$h.'</h'.$i.'>';
+			$r .= '<h'.$i.$d.'>'.remove_comment_rows($h,'<!','>').'</h'.$i.'>';
 			continue;
 		}
 		if (str_starts_with($l,'<')){
