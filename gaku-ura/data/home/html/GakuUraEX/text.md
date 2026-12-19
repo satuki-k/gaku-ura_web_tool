@@ -1,7 +1,7 @@
 <!include GakuUraEX/code.css>
 <!include GakuUraEX.js>
-<!option robots 0>
 <!option template default/lib/template.html>
+<!option css_standalone 1>
 # html/mdのレンダリング
 <a href="?Page=GakuUraEX::php#GakuUra::htmlf">GakuUra::html</a>や<a href="?Page=GakuUraEX::php#GakuUra::htmlf">GakuUra::htmlf</a>を使ったフレームワークについて解説します。
 php版、perl版共通の内容です。
@@ -16,7 +16,7 @@ php版、perl版共通の内容です。
 ## テンプレートhtml<!id template>
 gaku-ura/data/default/default.html や、GakuUra::htmlの引数または「#!option template」で指定したテンプレートhtmlの形式について説明します。
 テンプレートhtmlは、以下のような記述をします。
-<code class="code"><pre>
+```
 &lt;!DOCTYPE <b>html</b>&gt;
 <b>&lt;html</b> <b>lang=</b><i>"ja"</i><b>&gt;</b>
 <b>&lt;head&gt;</b>
@@ -36,7 +36,7 @@ gaku-ura/data/default/default.html や、GakuUra::htmlの引数または「#!opt
 <b>&lt;script</b> <b>src=</b><i>"&#123;JS_URL&#125;"</i> <b>nonce=</b><i>"&#123;NONCE&#125;"</i><b>&gt;</b><b>&lt;/script&gt;</b>
 <b>&lt;/body&gt;</b>
 <b>&lt;/html&gt;</b>
-</pre></code>
+```
 
 通常のhtmlと何ら変わりません。しかし、**かならずhead、title、bodyタグが含まれる**必要があります。これらを目印に追加のhtmlを挿入する処理が行われることがあるためです。
 また、「{」と「}」で囲まれた文字列は、以下のように置換されます。
@@ -74,7 +74,7 @@ gaku-ura/data/default/default.html や、GakuUra::htmlの引数または「#!opt
 gaku-ura/data/[プロジェクト名]/html 以下に書く場合。
 
 html
-<code class="code"><pre>
+```
 &lt;!<b>option</b> <i>robots</i> <b>0</b>&gt;<q>&lt;!-- 検索サイトに表示させない --&gt;</q>
 &lt;!<b>option</b> <i>template</i> <s>default/default2.html</s>&gt;<q>&lt;!-- gaku-ura/data/default/default2.htmlをテンプレートに変更 --&gt;</q>
 &lt;!<b>include</b> <s>mystyle.css</s>&gt;<q>&lt;!-- gaku-ura/data/[プロジェクト名]/css/mystyle.cssを使う。 --&gt;</q>
@@ -84,10 +84,10 @@ html
 
 <b>&lt;h2&gt;</b>SSIもどき<b>&lt;/h2&gt;</b>
 &lt;!<b>include</b> <s>text/ssi.html</s>&gt;<q>&lt;!-- gaku-ura/data/[プロジェクト名]/html/text/ssi.html を埋め込む --&gt;</q>
-</pre></code>
+```
 
 md (htmlも有効だが、見出しや行、太字・斜体・削除線など単純なタグを省略できる。)
-<code class="code"><pre>
+```
 &lt;!<b>option</b> <i>robots</i> <b>0</b>&gt;<q>&lt;!-- 検索サイトに表示させない --&gt;</q>
 &lt;!<b>option</b> <i>template</i> <s>default/default2.html</s>&gt;<q>&lt;!-- gaku-ura/data/default/default2.htmlをテンプレートに変更 --&gt;</q>
 &lt;!<b>include</b> <s>mystyle.css</s>&gt;<q>&lt;!-- gaku-ura/data/[プロジェクト名]/css/mystyle.cssを使う。 --&gt;</q>
@@ -97,7 +97,7 @@ md (htmlも有効だが、見出しや行、太字・斜体・削除線など単
 
 \## SSIもどき
 &lt;!<b>include</b> <s>text/ssi.html</s>&gt;<q>&lt;!-- gaku-ura/data/[プロジェクト名]/html/text/ssi.html を埋め込む --&gt;</q>
-</pre></code>
+```
 
 ## テンプレートを回避する<!id doctype>
 htmlやmdファイルの先頭に「&lt;!DOCTYPE html」から開始する文字列を記述すると、そのファイル内容はテンプレートhtmlを使わないでレンダリングされます。
@@ -106,7 +106,7 @@ htmlやmdファイルの先頭に「&lt;!DOCTYPE html」から開始する文字
 
 ## mdファイルの規格<!id md>
 <a href="?Page=GakuUraEX::php#to_html">php版のto_html関数</a>や<a href="?Page=GakuUraEX::perl#to_html">perl版のto_html関数</a>でパースされます。
-* \**斜体*\*, \*\***太字**\*\*, \``クォート`\`, \`\`\`コードブロック\`\`\`, \~\~~~削除線~~\~\~, \#見出し1から\#見出し6
+* \**斜体*\*, \*\***太字**\*\*, \``code`\`, \`\`\`コードブロック\`\`\`, \~\~~~削除線~~\~\~, \#見出し1から\#見出し6
 * 順序リスト, 順序無しリスト (どちらもネストは未定義)
 * `\|振り仮名\《ふりがな\》`を|振り仮名《ふりがな》に置換
 * `\#見出しn&lt;!id name&gt;`を`&lt;hn id="name"&gt;見出しn&lt;/hn&gt;`に置換
@@ -115,17 +115,17 @@ htmlやmdファイルの先頭に「&lt;!DOCTYPE html」から開始する文字
 * &lt;over&gt;分子&lt;&gt;分母&lt;/over&gt;は、<over>分子<>分母</over>に置換されます。
 * 表作成に対応しました。「\|」から始まり「\|」で終わる行はテーブル要素として処理されますが、途中の行で「t」で始まるhtmlタグを記載できます。<br>\
 	\| &nbsp;&nbsp;&nbsp;th&nbsp;&nbsp;&nbsp; \| th \| th \|<br>\
-	\|--------\|---\|---\|<br>\
+	\|--------\|:---:\|---:\|<br>\
 	\| td \| td \| td \|<br>\
 	\| td \| td \| td \|<br>これは、
 |    th    | th | th |
-|--------|---|---|
+|--------|:---:|---:|
 | td | td | td |
 | td | td | td |
 となります。
 
 サンプル
-<code class="code"><pre>
+```
 **# h1見出し**
 gaku-ura libのmdサンプルです。
 
@@ -164,7 +164,4 @@ gaku-ura libのmdサンプルです。
 **\### \|振仮名\《ふりがな\》**
 \|難\《むずか\》しい\|漢字\《かんじ\》などに、ふりがなをつけられます。
 
-</pre></code>
-
-
-
+```

@@ -1,7 +1,7 @@
 <!include GakuUraEX/code.css>
 <!include GakuUraEX.js>
-<!option robots 0>
 <!option template default/lib/template.html>
+<!option css_standalone 1>
 # javascriptライブラリ
 <a href="?Page=GakuUraEX::php#GakuUra::include_lib">php版GakuUra::include_lib</a>や\
 <a href="?Page=GakuUraEX::perl#GakuUra::include_lib">perl版GakuUra::include_lib</a>でレンダリングされます。
@@ -24,12 +24,12 @@
 * <span class="pg_function"><b>object</b> $QSA(<s>css_selector</s>)</span> cssセレクタで全部のDOMを取得します。
 
 使用例
-<code class="code"><pre>
+```
 <q>/\* 一行目にinclude命令は書かない。シェバンと混同するため。 \*/</q>
 <i>#!include</i> <s>element.js</s>;
 <b>const</b> h1 = $QS(<s>'h1'</s>).innerHTML;
 console.log(<s>'h1の内容:'</s>+h1);
-</pre></code>
+```
 
 ## string.js<!id string>
 * <span class="pg_function"><b>string</b> h(<s>string</s>)</span> &lt;&gt;&quot;&#39;を&amp;lt;&amp;gt;&amp;quot;&amp;#39;に変換する。
@@ -38,27 +38,27 @@ console.log(<s>'h1の内容:'</s>+h1);
 * <span class="pg_function"><b>bool</b> not_empty(<s>string</s>)</span> 文字列が可視であるか判定する。空に見える全角・半角スペースと改行だけで構成された文字列はfalseとなる。
 
 使用例
-<code class="code"><pre>
+```
 <q>/\* 一行目にinclude命令は書かない。シェバンと混同するため。 \*/</q>
 <i>#!include</i> <s>element.js</s>;
 <i>#!include</i> <s>string.js</s>;
 console.log(<s>'このページのhtmlタグの中身: '</s>+h($QS(<s>'html'</s>).innerHTML));
 <b>while</b> (!not_empty(prompt(<s>'何か入力してね'</s>)));<q>// ちゃんと入力するまで終わらない。</q>
-</pre></code>
+```
 
 ## keyboard.js<!id keyboard>
 * <span class="pg_function"><b>bool</b> isCtrlKey(event)</span> ctrlキーまたはMacOSでそれに相当するキーを押しているか判定。
 * <span class="pg_function"><b>bool</b> isEnterKey(event)</span> エンターキー(改行キー)を押したか判定。
 
 使用例
-<code class="code"><pre>
+```
 <q>/\* 一行目にinclude命令は書かない。シェバンと混同するため。 \*/</q>
 <i>#!include</i> <s>keyboard.js</s>;
 window.addEventListener(<s>'keydown'</s>, (e)=>{
-&#9;<b>if</b>(isCtrlKey(e)) alert(<s>'ctrlキーを押しました。'</s>);
-&#9;<b>if</b>(isEnterKey(e)) alert(<s>'エンターキーを押しました。'</s>);
+	<b>if</b>(isCtrlKey(e)) alert(<s>'ctrlキーを押しました。'</s>);
+	<b>if</b>(isEnterKey(e)) alert(<s>'エンターキーを押しました。'</s>);
 });
-</pre></code>
+```
 
 ## popup.js<!id popup>
 window.alert、window.confirmのメッセージやボタンをカスタムしたい場合に使用します。
@@ -69,29 +69,29 @@ window.alert、window.confirmのメッセージやボタンをカスタムした
 * <span class="pg_function"><b>bool</b> confirm(message, yes=<s>""</s>, no=<s>""</s>)</span> yes/no選択式のウィンドウを表示します。いずれかのボタンを押すと閉じて、押されたほうのボタンがyesかnoをtrue falseで返します。
 
 使用例
-<code class="code"><pre>
+```
 <q>/\* 一行目にinclude命令は書かない。シェバンと混同するため。 \*/</q>
 <i>#!include</i> <s>popup.js</s>;
 <b>const</b> popup = <b>new</b> POPUP();
 <b>async</b> <b>function</b> question(q){
-&#9;<b>return</b> <b>await</b> popup.confirm(q);
+	<b>return</b> <b>await</b> popup.confirm(q);
 }
 <b>if</b> (<b>await</b> question()){
-&#9;<b>await</b> popup.alert(<s>'okボタンを押しました。'</s>);
+	<b>await</b> popup.alert(<s>'okボタンを押しました。'</s>);
 } <b>else</b> {
-&#9;<b>await</b> popup.alert(<s>'noボタンを押しました。'</s>);
+	<b>await</b> popup.alert(<s>'noボタンを押しました。'</s>);
 }
-</pre></code>
+```
 
 ## reload_csrf.js<!id reload_csrf>
 * <span class="pg_function"><b>bool</b> reload_csrf(<s>inputタグのname属性値</s>)</span> csrfトークンを再取得・設定することを想定した関数です。csrfトークンを設定しているinputタグのname属性値を引数に与えます。成功か失敗をtrue falseで返します。
 
 使用例
-<code class="code"><pre>
+```
 <q>/\* 一行目にinclude命令は書かない。シェバンと混同するため。 \*/</q>
 <i>#!include</i> <s>element.js</s>;
 <i>#!include</i> <s>reload_csrf.js</s>;
 $ID(<s>"form"</s>).addEventListener(<s>"submit"</s>, ()=>{
-&#9;<b>await</b> reload_csrf(<s>"csrf_token"</s>);
+	<b>await</b> reload_csrf(<s>"csrf_token"</s>);
 });
-</pre></code>
+```

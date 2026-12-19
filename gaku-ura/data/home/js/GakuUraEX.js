@@ -30,7 +30,7 @@ function search(e){
 	if(q==="") return search_error(true);
 	const hits = {};
 	const hits_keys = [];
-	$QSA('.pg_function,li b,.code p').forEach((i)=>{
+	$QSA('.pg_function,li b,code p').forEach((i)=>{
 		let c = i.textContent;
 		const d = c.indexOf(q);
 		if (c!=="" && ~d){

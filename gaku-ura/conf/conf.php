@@ -373,15 +373,22 @@ function to_html(string $text):string{
 	remove_comment_rows($text,'<!--','-->');
 	foreach(['|'=>124,'《'=>12298,'》'=>12299,'*'=>42,'#'=>35,'"'=>34,"'"=>39,'`'=>96,'~'=>126,'\\'=>92]as$k=>$v) $text=str_replace("\\$k","&#$v;",$text);
 	$rows = explode("\n", str_replace("\\\n",'',lf($text)));
+	while (($p=subrpos('```','```',$text)) !== ''){
+		$text = str_replace('```'.$p.'```', '<pre><code>'.str_replace("\t",'&#9;',str_replace(' ','&nbsp;',$p)).'</code></pre>');
+	}
 	if($rows[count($rows)-1]) $rows[]='';
 	$r = '';
-	for ($ol=0,$ul=0,$tbl=0,$col=0,$len=count($rows),$j=0;$j < $len;++$j){
+	for ($ol=0,$ul=0,$tbl=0,$col=0,$tba=[],$len=count($rows),$j=0;$j < $len;++$j){
 		$chk = 0;
 		$pr = '';
 		$l = trim($rows[$j]);
 		if (str_starts_with($l,'|') && str_ends_with($l,'|')){
 			$l = substr($l,1,-1);
-			if(str_replace(['|',':','-'],'',$l)==='') continue;
+			if (str_replace(['|',':','-',' ',"\t"],'',$l)===''){
+				$tba = [];
+				foreach(explode('|',$l)as$i) $tba[]=str_ends_with(trim($i),':')?str_starts_with(trim($i),':')?'center':'right':'left';
+				continue;
+			}
 			if (!$tbl){
 				$col = 0;
 				$th = explode('|', $l);
@@ -397,8 +404,9 @@ function to_html(string $text):string{
 				$td = explode('|', $l);
 				$cs = $col-count($td);
 				if($cs) $ls=array_pop($td);
-				foreach ($td as $i){
-					$pr .= '<td>'.trim($i).'</td>';
+				for ($i = 0;$i < $td;++$i){
+					$a = $tba[$i]??'left';
+					$pr .= '<td align="'.$a.'" style="text-align:'.$a.';">'.trim($td[$i]).'</td>';
 				}
 				if($cs++) $pr.='<td colspan="'.$cs.'">'.trim($ls).'</td>';
 				$pr .= '</tr>';
@@ -462,7 +470,7 @@ function to_html(string $text):string{
 			$r .= $l===''?'<p><br></p>':"<p>$l</p>";
 		}
 	}
-	foreach (['~~'=>'del','**'=>'b','```'=>'blockquote','`'=>'code','*'=>'i'] as $w=>$t){
+	foreach (['~~'=>'del','**'=>'b','`'=>'code','*'=>'i'] as $w=>$t){
 		$l = strlen($w);
 		$i = 0;
 		while (($b=strpos($r,$w,$i))!==false && ($a=strpos($r,$w,$b+$l))!==false){
@@ -664,7 +672,6 @@ class GakuUra{
 			if(!is_file($f)) return 1;
 			$h = file_get_contents($f);
 		}
-		$h = row($h);
 		remove_comment_rows($h, '<!--','-->');
 		remove_comment_rows($title, '<','>');
 		remove_comment_rows($summary, '<','>');
@@ -698,7 +705,7 @@ class GakuUra{
 			$j = json_encode($this->ld_json, JSON_UNESCAPED_UNICODE);
 			$h = nreplace($h, '</body>', '<script type="application/ld+json">'.$j.'</script></body>', 1);
 		}
-		echo $h."\n";
+		echo row(str_replace("\t",'',$h))."\n";
 		return 0;
 	}
 	#data_dir以下フォルダ名,html・mdファイル名,ファイル中の「{変数}」対応表,クロール可否
@@ -750,7 +757,7 @@ class GakuUra{
 		$s['title'] .= '-';
 		if($s['css_default_only']) $src['css']='';
 		if($s['top_page']) $s['title']='';
-		return $this->html($s['title'],$s['description'],str_replace("\t",'',row($c)),$src['css'],$src['js'], $s['robots'],!$s['css_standalone'],$s['js_minify'],$s['template']);
+		return $this->html($s['title'],$s['description'],$c,$src['css'],$src['js'], $s['robots'],!$s['css_standalone'],$s['js_minify'],$s['template']);
 	}
 	#エラーページ
 	public function not_found(bool $is404=false, string $reason=''):int{
