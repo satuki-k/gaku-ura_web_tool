@@ -1,0 +1,32 @@
+<!option top_page 1>
+<!option description これはサンプルページです。>
+<!option robots 0>
+<!include GakuUraEX/index.css>
+<!option template default/lib/template.html>
+<!option css_standalone 1>
+<h1>hello</h1>
+<main>
+	<h2>ようこそ</h2>
+	<p>学裏にようこそ。</p>
+	<p>ver{VERSION}</p>
+	<h2>セットアップガイド</h2>
+	<ol>
+		<li>ドキュメントルート以下の書き込み権限をPHPやCGIに与えてください。(レンタルサーバーの場合は不要です。)</li>
+		<li>/gaku-ura 以下を、外部からアクセスできないようにしてください。(/gaku-ura/.htaccess が有効なことを確認し、暇があれば全てのファイルパーミッションを調整。)</li>
+		<li>設定ファイル(/gaku-ura/conf/gaku-ura.conf)を確認・追記</li>
+		<li>管理機能の設定 - <a href="users/">新規登録・ログイン</a>をする</li>
+		<li>管理権限の設定 - gaku-ura/data/users/user_list.tsv 最高権限に設定したいユーザーのadmin列を4に変更する</li>
+		<li><a href="?Page=GakuUraEX::conf">設定項目一覧</a></li>
+	</ol>
+	<h2>ライブラリ</h2>
+	<p>ライブラリとして一部の関数を使うことも、フレームワークとして使うこともできます。</p>
+	<p>gaku-ura9.9.0以降から、phpだけではなくperlのモジュールも追加されます。php版とperl版を両方使う場合は、.htaccessなどでDirectoryIndexの順番を変えます。</p>
+	<h2>使用方法一覧</h2>
+	<ul>
+		<li><a href="?Page=GakuUraEX::php">php</a></li>
+		<li><a href="?Page=GakuUraEX::perl">perl</a></li>
+		<li><a href="?Page=GakuUraEX::javascript">javascript</a></li>
+		<li><a href="?Page=GakuUraEX::css">css</a></li>
+		<li><a href="?Page=GakuUraEX::text">html/md</a></li>
+	</ul>
+</main>

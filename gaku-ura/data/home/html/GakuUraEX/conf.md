@@ -1,9 +1,9 @@
-<!include code.css>
-<!include code.js>
+<!include GakuUraEX/code.css>
 <!option robots 0>
+<!option template default/lib/template.html>
 # 設定項目一覧
 gaku-ura/conf/gaku-ura.conf に設定出来る項目です。
-<a href="?Page=example">ガイドへ戻る</a>
+<a href="?Page=GakuUraEX">ガイドへ戻る</a>
 |      key      |  value  | default |         説明         |       例       |
 |----------------|--------|------------|-----------|-------|
 | <span class="pg_type">[conf]</span> |

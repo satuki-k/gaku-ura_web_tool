@@ -34,6 +34,17 @@ function fsz(string $f):string{
 	}
 	return $s;
 }
+function mkurl(string $file, object &$conf):string{
+	$u = '';
+	if (str_starts_with($file,$conf->doc_root)){
+		$u = lreplace($file,$conf->doc_root);
+		$h = $conf->data_dir.'/home/html/';
+		if (str_starts_with($file,$h)&&(str_ends_with($file,'.html')||str_ends_with($file,'.md'))){
+			$u = $conf->u_root.'?Page='.str_replace('/','::',rreplace(rreplace(lreplace($file,$h),'.html'),'.md'));
+		}
+	}
+	return $u;
+}
 function choose_group(array $g):string{
 	$o = '';
 	foreach($g as $i)if((int)$i===0&&$i!=='0') $o.='<option>'.$i.'</option>';
@@ -326,15 +337,12 @@ function main(string $from):int{
 				} elseif ($nw==='/sitemap.xml'){
 					$f = $template_dir.$nw;
 					$url_list = [''];
-					$d = $conf->data_dir.'/home/html';
-					foreach (scandir($d) as $i){
-						if (preg_match('/(\.(html|md))$/',$i)===1&&!str_starts_with($i,'index.')){
-							if((int)$i===0) $url_list[]='?Page='.rreplace(rreplace($i,'.html'),'.md');
-						}
+					foreach (path_list($conf->data_dir.'/home/html') as $i){
+						if((int)$i===0&&!str_starts_with(basename($i),'index.')) $url_list[]=mkurl($i,$conf);
 					}
 					if((int)($conf->config['login.enable']??0)===1) $url_list[]='users/';
 					$t = '';
-					foreach(array_unique($url_list)as$i) $t.='<url><loc>'.rreplace($conf->domain,'/').$conf->u_root.$i.'</loc></url>'."\n";
+					foreach(array_unique($url_list)as$i) $t.='<url><loc>'.rreplace($conf->domain,'/').$conf->u_root.lreplace($i,'/').'</loc></url>'."\n";
 					$s = str_replace('{URL_LIST}', $t, file_get_contents($f));
 					file_put_contents($conf->d_root.$nw, $s, LOCK_EX);
 					return exit_mv('?Dir='.lreplace(lreplace($c_root,$conf->d_root,'/')).'&File='.basename($f).'&Menu=edit');
@@ -660,11 +668,8 @@ function main(string $from):int{
 				}
 				$replace['FORM_AFTER'] = $is_async?'':$f;
 				$replace['DOWNLOAD'] = $d;
-				if (str_starts_with($current_file,$conf->doc_root)){
-					$u = lreplace($current_file,$conf->doc_root);
-					if($current_dir===$conf->data_dir.'/home/html') $u=$conf->u_root.'?Page='.rreplace(rreplace(basename($current_file),'.html'),'.md');
-					$replace['WEB_OPEN'] = '<a href="'.$u.'" target="_blank">WEBで開く</a>';
-				}
+				$u = mkurl($current_file, $conf);
+				if($u!=='') $replace['WEB_OPEN']='<a href="'.$u.'" target="_blank">WEBで開く</a>';
 			}
 			$replace['CSRF_TOKEN'] = $conf->set_csrf_token('admin__'.$replace['SUBMIT_TYPE']);
 		} elseif (not_empty($uri_dir) && $menu==='edit'){
@@ -703,12 +708,7 @@ function main(string $from):int{
 			foreach ($files as $f){
 				if($f==='.'||$f==='..') continue;
 				$file = $current_dir.'/'.$f;
-				$url = '';
-				if (str_starts_with($file,$conf->doc_root)){
-					$url = lreplace($file,$conf->doc_root);
-					if($current_dir===$conf->data_dir.'/home/html') $url=$conf->u_root.'?Page='.rreplace(rreplace(basename($file),'.html'),'.md');
-				}
-				$fmt = '<tr><td><a href="?Dir=%s"%s url="'.$url.'">'.$f.'</a></td><td><a href="?Dir=%s&Menu=edit">編集</a></td><td>%s '.file_perm($file).'</td><td>'.date('Y-m/d H:i',filemtime($file)).'</td></tr>';
+				$fmt = '<tr><td><a href="?Dir=%s"%s url="'.mkurl($file,$conf).'">'.$f.'</a></td><td><a href="?Dir=%s&Menu=edit">編集</a></td><td>%s '.file_perm($file).'</td><td>'.date('Y-m/d H:i',filemtime($file)).'</td></tr>';
 				if (is_dir($file)){
 					$p .= sprintf($fmt, $u.$f,' class="dir"',$u.$f,count(scandir($file))-2 .'item');
 				} else {

@@ -1,9 +1,10 @@
-<!include code.css>
-<!include code.js>
+<!include GakuUraEX/code.css>
+<!include GakuUraEX.js>
 <!option robots 0>
+<!option template default/lib/template.html>
 # phpライブラリ
-特に記載ない限り、<a href="?Page=example::perl">perl版</a>にも同じ機能があります。
-<a href="?Page=example">ガイドに戻る</a>
+特に記載ない限り、<a href="?Page=GakuUraEX::perl">perl版</a>にも同じ機能があります。
+<a href="?Page=GakuUraEX">ガイドに戻る</a>
 
 ## 読み込み方法
 * <a href="#require">require</a>
@@ -89,13 +90,13 @@ main();
 * <span class="pg_function">js_out(<b>string</b> <i>$file</i>, <b>bool</b> <i>$minify</i>=<b>true</b>):<b>string</b></span> jsを軽量化します。デバッグや、行末にセミコロンが無い場合は<span class="pg_val">minify</span>を<span class="pg_type">false</span>にしてください。
 * <span class="pg_function">not_empty(<b>string</b> <i>$s</i>):<b>bool</b></span> 文字列の見た目が空かどうかを判定します。タブや改行、スペース、全角スペースは全部<span class="pg_type">false</span>になります。
 * <span class="pg_function">list_isset(<b>string</b> <i>$dict</i>, <b>array</b> <i>$keys</i>):<b>bool</b></span> 連想配列<span class="pg_val">$dict</span>中に、配列<span class="pg_val">$keys</span>の全ての要素が存在するか判定します。
-* <span class="pg_function" id="to_html"><a href="?Page=example::text#md">to_html</a>(<b>string</b> <i>$text</i>):<b>string</b></span> テキストをマークダウン風に認識してhtmlに変換します。mdの他に、\|漢字\《かんじ\》を|漢字《かんじ》にする機能もあります。
+* <span class="pg_function" id="to_html"><a href="?Page=GakuUraEX::text#md">to_html</a>(<b>string</b> <i>$text</i>):<b>string</b></span> テキストをマークダウン風に認識してhtmlに変換します。mdの他に、\|漢字\《かんじ\》を|漢字《かんじ》にする機能もあります。
 * <span class="pg_function">get_ip():<b>string</b></span> なるべく正確なipアドレスを取得しようとします。ログ保存などに使い用途であり、セキュリティー対策に使わないでください。
 * <span class="pg_function">exit_mv(<b>string</b> <i>$to</i>):<b>int</b></span> リダイレクトと終了を同時に行います。厳密には<span class="pg_type">exit</span>する保証が無いので<span class="pg_type">return</span>文と合わせてください。返り値は0です。例: <span class="pg_type">return</span> exit_mv(<span class="pg_str">'./'</span>);
 
 
 ### GakuUraクラス
-<a href="?Page=example::conf">gaku-ura/conf/gaku-ura.conf</a> の設定を使ってhtml出力などを行うクラスです。
+<a href="?Page=GakuUraEX::conf">gaku-ura/conf/gaku-ura.conf</a> の設定を使ってhtml出力などを行うクラスです。
 <code class="code"><pre><b>class</b> GakuUra{
 &#9;<b>string</b> <i>$d_root</i>;<q>gaku-uraにとってのドキュメントルート。gaku-uraディレクトリがあるパス。例:/var/www/html</q>
 &#9;<b>string</b> <i>$u_root</i>;<q>URLにおける、gaku-uraディレクトリがある階層の絶対パス。通常は「/」、サブディレクトリに配置した場合は「/subdir/」</q>
@@ -103,7 +104,7 @@ main();
 &#9;<b>string</b> <i>$data_dir</i>;<q>gaku-ura/data までのパス。</q>
 &#9;<b>string</b> <i>$nonce</i>;<q>CSPヘッダーに設定するnonce値。これが空の場合はnonceが無効になっています。</q>
 &#9;<b>string</b> <i>$config_file</i>;<q>gaku-ura/conf/gaku-ura.conf のパス。</q>
-&#9;<b>array</b> <i>$config</i>;<q><a href="?Page=example::conf">gaku-ura.conf</a>を読み込んで連想配列にしたもの。</q>
+&#9;<b>array</b> <i>$config</i>;<q><a href="?Page=GakuUraEX::conf">gaku-ura.conf</a>を読み込んで連想配列にしたもの。</q>
 &#9;<b>string</b> <i>$here</i>;<q>#今のURL</q>
 &#9;<b>string</b> <i>$url_param</i>;<q>#URLパラメーター</q>
 &#9;<b>string</b> <i>$domain</i>;<q>#トップリンク。「href="/"」でアクセスして表示されるURLと同じ。</q>
@@ -133,7 +134,7 @@ main();
 &#9;&#9;<b>bool</b> <i>$minify</i>=<b>true</b>, <q>#jsファイルの軽量化処理を行うかどうか。</q>
 &#9;&#9;?<b>string</b> <i>$htm</i>=<b>null</b> <q>#テンプレートhtmlファイルのパス。デフォルトは default/default.html。data_dirからの相対パスを指定。</q>
 &#9;):<b>int</b> <q>html出力が成功したかどうかを返します。「0」以外は何らかの理由で失敗しています。</q>
-&#9;<b>function</b> <a href="?Page=example::text#text" id="GakuUra::htmlf">htmlf</a>(
+&#9;<b>function</b> <a href="?Page=GakuUraEX::text#text" id="GakuUra::htmlf">htmlf</a>(
 &#9;&#9;<b>string</b> <i>$project_name</i>, <q>#html,css,jsなどがあるディレクトリ名。gaku-ura/data/myproject を指定する場合は「myproject」とします。</q>
 &#9;&#9;?<b>string</b> <i>$file_name</i>, &#10;\
 <q>#htmlまたはmdファイル名を指定します。パスの指定は出来ません。&#10;\
@@ -154,8 +155,8 @@ $project_name='myproject'であればgaku-ura/data/myproject/html/以下のこ�
 
 ### GakuUra::include_lib<!id include_lib>
 gaku-uraフレームワークの一つとして、cssやjsのレンダリングを行います。
-* <a href="?Page=example::javascript">javascriptライブラリ</a>
-* <a href="?Page=example::css">cssライブラリ</a>
+* <a href="?Page=GakuUraEX::javascript">javascriptライブラリ</a>
+* <a href="?Page=GakuUraEX::css">cssライブラリ</a>
 
 **#!include filename;**の形式でファイルを埋め込むことができます。filenameの拡張子に応じて親ディレクトリが変わります。
 ** 相対パス変換表 **
@@ -322,7 +323,7 @@ jsは、URIに「NOTMINIFY」を指定すると、軽量化を無効にできま
 ブログのような機能があります。
 gaku-ura/data/home/html/[ファイル].html(.md) を設置すると、URI「?Page=[ファイル]」でアクセスできます。
 優先順位は、[ファイル].html、[ファイル].mdですが、どちらも存在しなければエラーページを表示します。
-htmlやmdファイルは、<a href="#GakuUra::htmlf">GakuUra::htmlf</a>でパースされます。htmlやmdの詳細な書き方は<a href="?Page=example::text">html/md</a>でご確認ください。
+htmlやmdファイルは、<a href="#GakuUra::htmlf">GakuUra::htmlf</a>でパースされます。htmlやmdの詳細な書き方は<a href="?Page=GakuUraEX::text">html/md</a>でご確認ください。
 
 
 ## main/users.php<!id main_users>
