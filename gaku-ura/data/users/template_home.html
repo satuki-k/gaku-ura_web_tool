@@ -8,29 +8,29 @@
 <link rel="icon" href="/favicon.ico">
 </head>
 <body>
-<!--
-ユーザーページ用テンプレート
--->
-{CONTENT}
-<footer>
-<nav>
-<label for="SW"></label>
-<input type="checkbox" id="SW" style="display:none;">
-<p class="n">
-<label for="SW"></label>
-　<a href="{U_ROOT}">サイトへ移動</a>
-　<a href="{U_ROOT}users/">🏚マイページ</a>
-　<a href="{U_ROOT}users/#message">✉メッセージ</a>
-　<a href="{U_ROOT}users/#reginfo">🖊登録情報変更</a>
-　<a href="{U_ROOT}users/#help">❓ヘルプ</a>
-</p>
-</nav>
-<p class="master">
-	<img src="{U_ROOT}favicon.png" alt="logo">
-	{SITE_TITLE}
-</p>
-<p class="c">&copy; gaku-ura project {GAKU_URA_VERSION} SINCE2023</p>
-</footer>
-<script src="{JS_URL}" nonce="{NONCE}"></script>
+	<!--
+	ユーザーページ用テンプレート
+	-->
+	{CONTENT}
+	<footer>
+		<nav>
+			<label for="SW"></label>
+			<input type="checkbox" id="SW" style="display:none;">
+			<p class="n">
+				<label for="SW"></label>
+				&nbsp;<a href="{U_ROOT}">サイトへ移動</a>
+				&nbsp;<a href="{U_ROOT}users/">🏚マイページ</a>
+				&nbsp;<a href="{U_ROOT}users/#message">✉メッセージ</a>
+				&nbsp;<a href="{U_ROOT}users/#reginfo">🖊登録情報変更</a>
+				&nbsp;<a href="{U_ROOT}users/#help">❓ヘルプ</a>
+			</p>
+		</nav>
+		<p class="master">
+			<img src="{U_ROOT}favicon.png" alt="logo">
+			{SITE_TITLE}
+		</p>
+		<p class="c">&copy; gaku-ura project {GAKU_URA_VERSION} SINCE2023</p>
+	</footer>
+	<script src="{JS_URL}" nonce="{NONCE}"></script>
 </body>
 </html>

@@ -8,25 +8,26 @@
 <link rel="icon" href="/favicon.ico">
 </head>
 <body>
-<!--
-管理ページ用テンプレート
--->
-{CONTENT}
-<footer>
-<nav>
-<label for="SW"></label>
-<input type="checkbox" id="SW" style="display:none;">
-<p class="n">
-<label for="SW"></label>
-　<a href="{U_ROOT}">サイトへ移動</a>
-　<a href="{U_ROOT}users/admin/">ファイル管理</a>
-　<a href="{U_ROOT}users/admin/?Menu=upgrade">システム更新</a>
-　<a href="{U_ROOT}users/">🏚マイページ</a>
-　<a href="http://bq.f5.si/?Page=code" target="_blank">help</a>
-</p>
-</nav>
-<p class="c">&copy; gaku-ura project {GAKU_URA_VERSION} SINCE2023</p>
-</footer>
-<script src="{JS_URL}" nonce="{NONCE}"></script>
+	<!--
+	管理ページ用テンプレート
+	-->
+	{CONTENT}
+	<footer>
+		<nav>
+			<label for="SW"></label>
+			<input type="checkbox" id="SW" style="display:none;">
+			<p class="n">
+				<label for="SW"></label>
+				&nbsp;<a href="{U_ROOT}">サイトへ移動</a>
+				&nbsp;<a href="{U_ROOT}users/admin/">ファイル管理</a>
+				&nbsp;<a href="{U_ROOT}users/admin/?Menu=upgrade">システム更新</a>
+				&nbsp;<a href="{U_ROOT}users/">🏚マイページ</a>
+				&nbsp;<a href="{U_ROOT}?Page=GakuUraEX">使い方ガイド</a>
+				&nbsp;<a href="http://bq.f5.si/?Page=code" target="_blank">help</a>
+			</p>
+		</nav>
+		<p class="c">&copy; gaku-ura project {GAKU_URA_VERSION} SINCE2023</p>
+	</footer>
+	<script src="{JS_URL}" nonce="{NONCE}"></script>
 </body>
 </html>

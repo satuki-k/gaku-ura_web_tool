@@ -1,6 +1,6 @@
 <!include GakuUraEX/code.css>
-<!option robots 0>
 <!option template default/lib/template.html>
+<!option css_standalone 1>
 # 設定項目一覧
 gaku-ura/conf/gaku-ura.conf に設定出来る項目です。
 <a href="?Page=GakuUraEX">ガイドへ戻る</a>
@@ -47,5 +47,4 @@ gaku-ura/conf/gaku-ura.conf に設定出来る項目です。
 | <span class="pg_type">[seo]</span> |
 | seo.enable | 0または1 | 0 | ld+json自動生成の有効化(未指定と0は無効) | 1 |
 | seo.author | <span class="pg_str">"string"</span> | | 「タイプ, 作者」の形式 | "Person, 早月" |
-
 

@@ -1,5 +1,4 @@
 <?php
-#gaku-ura9.8.20
 #ユーザー登録や変更・取得等の機能
 class GakuUraUser{
 	public string $user_dir;
