@@ -338,19 +338,19 @@ function main(string $from):int{
 					$f = $template_dir.$nw;
 					$url_list = [''];
 					foreach (path_list($conf->data_dir.'/home/html') as $i){
-						if(is_file($i)&&(int)$i===0&&!str_starts_with(basename($i),'index.')) $url_list[]=mkurl($i,$conf);
+						if(is_file($i)&&(int)basename($i)===0&&!str_starts_with(basename($i),'index.')) $url_list[]=mkurl($i,$conf);
 					}
 					if((int)($conf->config['login.enable']??0)===1) $url_list[]='users/';
 					$t = '';
 					foreach(array_unique($url_list)as$i) $t.='<url><loc>'.rreplace($conf->domain,'/').$conf->u_root.lreplace($i,'/').'</loc></url>'."\n";
 					$s = str_replace('{URL_LIST}', $t, file_get_contents($f));
 					file_put_contents($conf->d_root.$nw, $s, LOCK_EX);
-					return exit_mv('?Dir='.lreplace(lreplace($c_root,$conf->d_root),'/').'&File='.basename($f).'&Menu=edit');
+					return exit_mv('?Dir='.lreplace(lreplace($conf->d_root,$c_root),'/').'&File='.basename($f).'&Menu=edit');
 				} elseif ($nw==='/robots.txt'){
 					$s = file_get_contents($template_dir.$nw);
 					$s = str_replace('{DOMAIN}', $conf->domain, $s);
 					file_put_contents($conf->d_root.$nw, $s, LOCK_EX);
-					return exit_mv('?Dir='.lreplace(lreplace($c_root,$conf->d_root),'/').'&File=robots.txt&Menu=edit');
+					return exit_mv('?Dir='.lreplace(lreplace($conf->d_root,$c_root),'/').'&File=robots.txt&Menu=edit');
 				} elseif (not_empty($name)){
 					if ($nw === 'folder'){
 						foreach(explode('\\',$name)as$n)if(!file_exists($current_dir.'/'.$n)) mkdir($current_dir.'/'.$n,0777,true);
