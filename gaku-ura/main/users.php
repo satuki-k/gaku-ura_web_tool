@@ -2,10 +2,7 @@
 require __DIR__ .'/../conf/db.php';
 require __DIR__ .'/../conf/conf.php';
 require __DIR__ .'/../conf/users.php';
-function up_to(string $path):string{
-	$u = dirname($path);
-	return $u==='.'?'':$u;
-}
+function up_to(string $path):string{return lreplace(dirname($path),'.');}
 function is_editable(string $fname):bool{
 	$f = fopen($fname, 'r');
 	while (($l=fgets($f)) !== false){
@@ -326,9 +323,9 @@ function main(string $from):int{
 					return exit_mv('./?Dir='.$uri_dir);
 				}
 				$template_dir = $conf->data_dir.'/default/file';
-				$name = h(str_replace(['/','..'],'',$_POST['name']));
+				$name = h(str_replace(['/','..','\\'],'',$_POST['name']));
 				$nw = $_POST['new'];
-				if (in_array($nw,['/sitemap.xml','/robots.txt'],true)){
+				if (str_starts_with($nw, '/')){
 					if(!$user->permitted($conf->d_root.$nw,$user_data,true,false)) return $conf->not_found(false,'権限がありません。');
 					if(!file_exists($template_dir.$nw)) touch($template_dir.$nw);
 				}
@@ -340,9 +337,9 @@ function main(string $from):int{
 					foreach (path_list($conf->data_dir.'/home/html') as $i){
 						if(is_file($i)&&(int)basename($i)===0&&!str_starts_with(basename($i),'index.')) $url_list[]=mkurl($i,$conf);
 					}
-					if((int)($conf->config['login.enable']??0)===1) $url_list[]='users/';
+					if((int)($conf->config['login.enable']??0)===1) $url_list[]=$conf->u_root.'users/';
 					$t = '';
-					foreach(array_unique($url_list)as$i) $t.='<url><loc>'.rreplace($conf->domain,'/').$conf->u_root.lreplace($i,'/').'</loc></url>'."\n";
+					foreach(array_unique($url_list)as$i) $t.='<url><loc>'.rreplace($conf->domain,'/').$i.'</loc></url>'."\n";
 					$s = str_replace('{URL_LIST}', $t, file_get_contents($f));
 					file_put_contents($conf->d_root.$nw, $s, LOCK_EX);
 					return exit_mv('?Dir='.lreplace(lreplace($conf->d_root,$c_root),'/').'&File='.basename($f).'&Menu=edit');
@@ -351,25 +348,36 @@ function main(string $from):int{
 					$s = str_replace('{DOMAIN}', $conf->domain, $s);
 					file_put_contents($conf->d_root.$nw, $s, LOCK_EX);
 					return exit_mv('?Dir='.lreplace(lreplace($conf->d_root,$c_root),'/').'&File=robots.txt&Menu=edit');
-				} elseif (not_empty($name)){
+				} elseif (not_empty($name) && !file_exists($current_dir.'/'.$name)){
+					$new_path = $current_dir.'/'.$name;
+					if(!$user->permitted($new_path,$user_data,true)) return $conf->not_found(false,'このファイルの作成権限はありません。');
 					if ($nw === 'folder'){
-						foreach(explode('\\',$name)as$n)if(!file_exists($current_dir.'/'.$n)) mkdir($current_dir.'/'.$n,0777,true);
+						mkdir($new_path,0777,true);
 					} elseif ($nw === 'file'){
-						foreach(explode('\\',$name)as$n)if(!file_exists($current_dir.'/'.$n)&&$user->permitted($current_dir.'/'.$n,$user_data,true)) touch($current_dir.'/'.$n);
-					} elseif (!file_exists($current_dir.'/'.$name)){
-						if (!str_ends_with($name,'.'.$nw) && in_array($nw,['php','html','css','js','pl','py','db'],true)){
-							$name .= '.'.$nw;
+						touch($new_path);
+					} else {
+						$r = ['DIRNAME'=>'','GKR_DIR'=>'','DOMAIN'=>$conf->domain,'GAKU_URA_VERSION'=>GAKU_URA_VERSION,'SITE_TITLE'=>($conf->config['title']??'?')];
+						if (!str_ends_with($new_path,'.'.$nw) && in_array($nw,['php','html','css','js','pl','py','db'],true)){
+							$new_path .= '.'.$nw;
 						}
-						if(!$user->permitted($current_dir.'/'.$name,$user_data,true)) return $conf->not_found(false,'この拡張子は編集権限がありません。');
-						$new_path = $current_dir.'/'.$name;
 						$t = $template_dir.'/index.'.$nw;
-						if($nw==='php'&&$current_dir===__DIR__) $t=$template_dir.'/main.php';
+						if ($current_dir === __DIR__){
+							if($nw==='php') $t=$template_dir.'/main.php';
+							if ($nw==='pl'){
+								$t = $template_dir.'/main.pm';
+								$nw = 'pm';
+								$new_path = rreplace($new_path,'pl',$nw);
+							}
+						} elseif (str_starts_with($current_dir,$conf->d_root)){
+							$r['DIRNAME'] = basename($current_dir);
+							$r['GKR_DIR'] = str_repeat('../',substr_count(lreplace($current_dir,$conf->d_root),'/'));
+							if($nw==='pl'&&$r['GKR_DIR']==='') $r['GKR_DIR']='./'.$r['GKR_DIR'];
+						}
 						$s = "\n";
 						if(is_file($t)) $s=file_get_contents($t);
-						$r = ['DOMAIN'=>$conf->domain,'GAKU_URA_VERSION'=>GAKU_URA_VERSION,'SITE_TITLE'=>($conf->config['title']??'無題')];
 						foreach($r as $k=>$v) $s=str_replace('{'.$k.'}',$v,$s);
 						file_put_contents($new_path, $s, LOCK_EX);
-						if(in_array($nw,['pl','py'],true)) chmod($new_path, 0745);
+						if(in_array($nw,['pl','py'],true)) chmod($new_path,0745);
 						if ($nw === 'db'){
 							return exit_mv('./?Dir='.$uri_dir.'&File='.$name.'&Menu=edit_db');
 						}
