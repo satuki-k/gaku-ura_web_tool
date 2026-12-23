@@ -8,6 +8,7 @@
 	<thead>
 		<tr>
 			<th colspan="4">
+				<input type="hidden" name="max_file_uploads" id="max_file_uploads" value="{MAX_FILE_UPLOADS}">
 				<form method="POST" enctype="multipart/form-data" id="form">
 					<input type="hidden" name="csrf_token" value="{CSRF_TOKEN}">
 					<input type="hidden" name="submit_type" value="new">
@@ -50,4 +51,3 @@
 </table>
 <p>一度にアップロードできるファイル数や合計サイズは、php版はphp.iniの設定に依存します。</p>
 <p>zipファイルのダウンロードが失敗するときは、tar.gzをご利用ください。</p>
-<p style="display:none;" {API_ARGS}id="gaku-ura_args"></p>

@@ -4,12 +4,9 @@
 #!include reload_csrf.js;
 #!include popup.js;
 #!include keyboard.js;
-const q = (new URL(document.location)).searchParams;
 const popup = new POPUP();
 const dbtype = $ID("dbtype").value;
-function ok(){
-	return $QS('[type="submit"]').click();
-}
+function sc(){$QS('[type="submit"]').click();}
 function mkt(e){
 	e.preventDefault();
 	const mem_s = document.body.style.overflowY;
@@ -184,14 +181,14 @@ mf.addEventListener("change", ()=>{
 	mf.selectedIndex = 0;
 	const i = $ID("query");
 	const s = subrpos("(",")", v);
-	if(tn&&($ID("export").checked=(s==="export"))) return ok();
+	if(tn&&($ID("export").checked=(s==="export"))) return sc();
 	if(s==="import") return $ID("file").click();
 	if (tn){
 		i.value = fn[v].replace("{TABLE}", " "+tn+" ");
 		i.focus();
 	}
 });
-$ID("ctable").addEventListener("change", ok);
+$ID("ctable").addEventListener("change", sc);
 
 $ID("file").addEventListener("change", async ()=>{
 	const c = await popup.confirm($ID("fstrtl").textContent+"?", "YES", "NO");
@@ -206,7 +203,7 @@ $ID("file").addEventListener("change", async ()=>{
 		$ID("import_name").value = i.value;
 	});
 	await popup.alert(l, "OK");
-	ok();
+	sc();
 });
 $ID("form").addEventListener("submit", async (e)=>{
 	e.preventDefault();
@@ -230,7 +227,7 @@ $ID("form").addEventListener("submit", async (e)=>{
 window.addEventListener("keydown", (e)=>{
 	if (isCtrlKey(e) && e.key==="s"){
 		e.preventDefault();
-		ok();
+		sc();
 	}
 });
 
