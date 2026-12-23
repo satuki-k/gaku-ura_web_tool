@@ -4,46 +4,34 @@
 #!include string.js;
 #!include keyboard.js;
 #!include reload_csrf.js;
-const q = (new URL(window.location)).searchParams;
 const popup = new POPUP();
 let move_file = 0;
-let cspan = Date.now();
-//ini_get
-const arg = $ID("gaku-ura_args");
-const maxfc = parseInt(arg.getAttribute("max_file_uploads")??20);
-const d = document.body;
-const b = d.style.background;
+const maxfc = parseInt($ID("max_file_uploads").value??20);
+const b = document.body.style.background;
 const g = document.createElement("pre");//クリックメニュー
 g.classList.add("cmenu");
 document.body.append(g);
 const f = $ID('file_list');
 const r = f.children;
-const dr = arg.getAttribute("d_root");
 function prs(m){
 	const f = $ID("fparea");
 	f.innerHTML = m?m:"";
 	m?f.classList.add("note"):f.classList.remove("note");
 }
-function sp(e){
-	e.stopPropagation();
-}
-function pd(e){
-	e.preventDefault();
-}
-function sc(){
-	$QS('[type="submit"]').click();
-}
-async function create_new(e){
+function sp(e){e.stopPropagation();}
+function pd(e){e.preventDefault();}
+function sc(){$QS('[type="submit"]').click();}
+async function _s(e){
 	pd(e);
 	if(await reload_csrf("csrf_token")) $ID("form").submit();
 }
-async function edit_s(url, key, value){
+async function edit_s(u,k,v){
 	try{
-		const l = url+"&async";
+		const l = u+"&async";
 		const r = await fetch(l);
 		const t = await r.json();
 		const j = {"csrf_token":t["CSRF_TOKEN"],"name":t["NAME"],"submit":t["SUBMIT_TYPE"],"new_name":"","new_path":"","perm":"no"};
-		j[key] = value;
+		j[k] = v;
 		const p = await new URLSearchParams(j);
 		await fetch(l,{
 			referrer:l,
@@ -55,12 +43,9 @@ async function edit_s(url, key, value){
 }
 async function dg(e){
 	if(e.type!=="dragleave") pd(e);
-	d.style.background = e.type==="dragover"?"#eef":b;
+	document.body.style.background = e.type==="dragover"?"#eef":b;
 	if(!e.type==="drop") return;
-	if (move_file){
-		popup.alert("別の操作を実行中です。");
-		return;
-	}
+	if(move_file)return popup.alert("別の操作を実行中です。");
 	const l = e.dataTransfer.files;
 	if(l.length) prs("uploading files...");
 	let n = 0;
@@ -105,18 +90,15 @@ function mclose(e){
 	});
 }
 function fmc(e){
-	if (!isCtrlKey(e) && this.classList.contains("select_row") && Date.now()-cspan>500){
-		this.id = "selected_row";
-		return rename(e);
-	}
 	if(g.style.display==="none") sp(e);
 	if(!isCtrlKey(e)) mclose(e);
 	this.classList.toggle("select_row");
-	cspan = Date.now();
 }
 function fmo(e){
+	sp(e);
 	if(!(~(this.getAttribute("class")??"").indexOf("select_row"))) mclose(e);
-	mopen(e, this);
+	this.classList.add("select_row");
+	mopen(e);
 }
 function fmd(e){
 	pd(e);
@@ -127,17 +109,15 @@ function fm(){
 	let i = r.length;
 	while (i--){
 		r[i].style.userSelect = "none";
-		r[i].removeEventListener("click", fmc);
-		r[i].removeEventListener("contextmenu", fmo);
-		r[i].removeEventListener("dblclick", fmd);
-		r[i].addEventListener("click", fmc);
-		r[i].addEventListener("contextmenu", fmo);
-		r[i].addEventListener("dblclick", fmd);
+		[["click",fmc],["contextmenu",fmo],["dblclick",fmd]].forEach((j)=>{
+			r[i].removeEventListener(j[0],j[1]);
+			r[i].addEventListener(j[0],j[1]);
+		});
 	}
 }
-function rename(e){
+function mv(e){
 	pd(e);
-	const r = $ID("selected_row");
+	const r = f.querySelector(".select_row");
 	const a = r.querySelectorAll("a");
 	const n = document.createElement("input");
 	const l = document.createElement("tr");
@@ -173,131 +153,141 @@ function rename(e){
 		if(isEnterKey(e)||e.key==="Escape") await rn(e);
 	};
 }
-function mopen(e, c){
+async function rm(e, s){
 	pd(e);
-	if (move_file){
-		popup.alert("別の操作を実行中です。");
+	g.style.display = "none";
+	move_file = 1;
+	const n = [];
+	s.forEach((i)=>{
+		const a = i.querySelector('a');
+		n.push(a.innerHTML);
+	});
+	if (!(await popup.confirm('<div style="overflow-y:scroll;max-height:50vh;">'+n.join("　")+"</div> を削除しますか？ 実行すると<b>停止できません。</b>"))){
+		move_file = 0;
 		return;
 	}
-	if(g.style.display!=="none") mclose(e);
-	const a = c.querySelector("a");
-	const a2 = c.querySelectorAll("a")[1];
-	g.innerHTML = '<p>'+a.textContent+'</p>';
-	const m = [];
-	const isdir = a.getAttribute("class") === "dir";
-	if (isdir){
-		m.push(['📂開く',a.href]);
-		m.push(['✍編集する',a2.href]);
-	} else {
-		m.push(['✍開く(編集)',a2.href]);
-		if(a.textContent.endsWith(".db")){
-			let u = a.href.replace(/(Menu=[^&]*)/, "Menu=edit_db");
-			if(!(~u.indexOf("Menu="))) u+="&Menu=edit_db";
-			m.push(['📗SQLで編集',u]);
-		}
-		m.push(["👁ブラウザで見る",a.href+"&download",1]);
+	prs("removing files...");
+	for (let i = 0;i < s.length;++i){
+		await edit_s(s[i].querySelectorAll("a")[1].href, "remove", "yes");
+		s[i].remove();
+		fm();
 	}
-	const u = a.getAttribute("url");
-	if(u.length) m.push(["🔗WEBページとして開く",u,1]);
-	if (isdir){
-		["tar.gz","zip"].forEach((i)=>{
-			m.push(["📥ダウンロード("+i+")",a.href+"&type="+i+"&download"]);
-		});
-	} else {
-		m.push(["📥ダウンロード",a.href+"&download"]);
-	}
-	["tar.gz","zip"].forEach((i)=>{
-		m.push(["この階層をﾀﾞｳﾝﾛｰﾄﾞ("+i+")","?Dir="+(q.get("Dir")??"")+"&type="+i+"&download"]);
+	move_file = 0;
+	await reload_csrf("csrf_token");
+	prs(0);
+}
+async function extract(e, s){
+	pd(e);
+	move_file = 1;
+	const n = [];
+	s.forEach((i)=>{
+		const a = i.querySelector('a');
+		n.push(a.innerHTML);
 	});
-	m.forEach((i)=>{
+	prs("extracting files...");
+	for (let i = 0;i < s.length;++i){
+		await edit_s(s[i].querySelectorAll("a")[1].href, "extract", "yes");
+		fm();
+	}
+	move_file = 0;
+	await reload_csrf("csrf_token");
+	prs(0);
+	location.reload();
+}
+function mopen(e){
+	pd(e);
+	if (move_file){
+		return popup.alert("別の操作を実行中です。");
+	}
+	if(g.style.display!=="none") mclose(e);
+	const s = f.querySelectorAll(".select_row");
+	const cd = (new URL(location)).searchParams.get("Dir")??"";
+	const qd = "?Dir="+cd;
+	const m = {
+		"h":cd.slice(cd.lastIndexOf("/")+1),"o":null,"extract":null,"e":null,"sql":null,"v":0,"a":null,
+		"download":["この階層をﾀﾞｳﾝﾛｰﾄﾞ",qd+"&download"],
+		"download_zip":["この階層をﾀﾞｳﾝﾛｰﾄﾞ(zip)",qd+"&type=zip&download"],
+		"rm":0,"mv":0};
+	if (s && s.length > 1){
+		m.rm = 1;
+		m.extract = 1;
+		s.forEach((i)=>{
+			const a = i.querySelector("a");
+			if(a.getAttribute("class")==="dir"||!{EXTRACT_TYPE}.test(a.textContent)) m.extract=0;
+		});
+	} else if (s && s.length){
+		const [a,a2] = s[0].querySelectorAll("a");
+		const _d = a.getAttribute("class") === "dir";
+		const u = a.getAttribute("url");
+		m.h = a.textContent;
+		if (_d){
+			m.o = ["📂開く",a.href];
+			m.e = ["✍編集する",a2.href];
+		} else {
+			m.o = ["✍開く(編集)",a2.href];
+			if (a.textContent.endsWith(".db")){
+				let u = a.href.replace(/(Menu=[^&]*)/, "Menu=edit_db");
+				if(!(~u.indexOf("Menu="))) u+="&Menu=edit_db";
+				m.sql = ["📗SQLで編集",u];
+			}
+			m.v = ["👁ブラウザで見る",a.href+"&download",1];
+		}
+		if(u.length) m.a=["🔗WEBページとして開く",u,1];
+		m.download = ["📥ダウンロード",a.href+"&download"];
+		if(_d) m.download_zip=["📥ダウンロード(zip)",a.href+"&type=zip&download"];
+		m.rm = 1;
+		if(!_d&&{EXTRACT_TYPE}.test(a.textContent)) m.extract=1;
+		m.mv = 1;
+	}
+	g.innerHTML = "<p>"+(m.h??"")+"</p>";
+	for (const k of Object.keys(m)){
+		if(!m[k]||typeof(m[k])===typeof("")) continue;
 		const o = document.createElement("a");
-		o.innerHTML = i[0];
-		o.href = i[1];
-		if(~i[1].indexOf("&download")&&!i[2]) o.download=1;
-		if(i[2]) o.target="_blank";
+		o.href = "#";
+		if (k === "extract"){
+			o.innerHTML = "📂すべて展開";
+			o.addEventListener("click", (e)=>{extract(e,s)});
+		} else if (k === "rm"){
+			o.innerHTML = "🗑削除 (D)";
+			o.accessKey = "d";
+			o.addEventListener("click", (e)=>{rm(e,s)});
+		} else if (k === "mv"){
+			o.innerHTML = "✍名前を変更 (R)";
+			o.accessKey = "r";
+			o.addEventListener("click", mv);
+		} else {
+			o.innerHTML = m[k][0];
+			o.href = m[k][1];
+			if(k.startsWith("download")) o.download=1;
+			if(m[k][2]) o.target="_blank";
+		}
 		g.append(o);
 		o.addEventListener("click", mclose);
-	});
-	const o = document.createElement("a");
-	o.innerHTML = "🗑削除";
-	o.href = "#";
-	o.addEventListener("click", async (e)=>{
-		pd(e);
-		g.style.display="none";
-		move_file = 1;
-		const s = f.querySelectorAll(".select_row");
-		const n = [];
-		s.forEach((i)=>{
-			const a = i.querySelector('a');
-			n.push(a.innerHTML);
-		});
-		if (!(await popup.confirm('<div style="overflow-y:scroll;max-height:50vh;">'+n.join("　")+"</div> を削除しますか？ 実行すると<b>停止できません。</b>"))){
-			move_file = 0;
-			return;
-		}
-		prs("removing files...");
-		for (let i = 0;i < s.length;++i){
-			await edit_s(s[i].querySelectorAll("a")[1].href, "remove", "yes");
-			s[i].remove();
-			fm();
-		}
-		move_file = 0;
-		await reload_csrf("csrf_token");
-		prs(0);
-	});
-	if (!isdir && {EXTRACT_TYPE}.test(a.textContent)){
-		const x = document.createElement("a");
-		x.innerHTML = "📂すべて展開";
-		x.href = "#";
-		x.addEventListener("click", async (e)=>{
-			pd(e);
-			move_file = 1;
-			const s = f.querySelectorAll(".select_row");
-			const n = [];
-			s.forEach((i)=>{
-				const a = i.querySelector('a');
-				n.push(a.innerHTML);
-			});
-			prs("extracting files...");
-			for (let i = 0;i < s.length;++i){
-				await edit_s(s[i].querySelectorAll("a")[1].href, "extract", "yes");
-				fm();
-			}
-			move_file = 0;
-			await reload_csrf("csrf_token");
-			prs(0);
-			location.reload();
-		});
-		g.append(x);
 	}
-	const n = document.createElement("a");
-	n.innerHTML = "✍名前を変更";
-	n.href = "#";
-	c.id = "selected_row";
-	n.addEventListener("click", rename);
-	g.append(n);
-	g.append(o);
 	g.style.display = "block";
 	g.style.left = Math.min(e.pageX-scrollX,innerWidth-g.offsetWidth)+"px";
 	g.style.top = Math.min(e.pageY-scrollY,innerHeight-g.offsetHeight)+"px";
-	c.classList.add("select_row");
 }
-function key_action(e){
-	if (isCtrlKey(e)){
+function _k(e){
+	if (g.style.display !== "none"){
+		if(e.key==="Escape") return mclose(e);
+		const a = $QS('[accesskey="'+e.key+'"]');
+		if (a){
+			pd(e);
+			a.click();
+		}
+	} else if (isCtrlKey(e)){
 		if (e.key === "a"){
 			pd(e);
 			for(let i=0;i<r.length;++i) r[i].classList.add("select_row");
 		}
 	}
 }
-$ID("form").addEventListener("submit", create_new);
-["dragover","dragleave","drop"].forEach((i)=>{d.addEventListener(i,dg);});
-$ID("file").addEventListener("change", sc);
-$ID("folder").addEventListener("change", sc);
-$ID("group").addEventListener("change", sc);
-g.addEventListener("click", sp);
-$ID("POPUP").addEventListener("click", sp);
-window.addEventListener("click", mclose);
-window.addEventListener("keydown", key_action);
+$ID("form").addEventListener("submit", _s);
+["dragover","dragleave","drop"].forEach((i)=>{document.body.addEventListener(i,dg);});
+["file","folder","group"].forEach((i)=>{$ID(i).addEventListener("change",sc);});
+[g,$ID("POPUP")].forEach((i)=>{i.addEventListener("click",sp);});
+[["click",mclose],["keydown",_k],["contextmenu",mopen]].forEach((i)=>{
+	window.addEventListener(i[0],i[1]);
+});
 fm();
-

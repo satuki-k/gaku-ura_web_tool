@@ -104,14 +104,13 @@ function main(string $from):int{
 	$conf = new GakuUra();
 	$user = new GakuUraUser($conf);
 	if(EXITED()) return 0;
-	$api_args = [];
 	$submit = $_POST['submit']??$_POST['submit_type']??'';
 	$csrf_token = $_POST['csrf_token']??'';
 	$is_async = isset($_GET['async'])||isset($_POST['async']);
 	$l = $user->login_check();
 	$is_login = $l['result'];
 	$user_data = $l['user_data']??[];
-	$replace = ['GAKU_URA_VERSION'=>GAKU_URA_VERSION,'CONFIG'=>'','WARNING'=>'','FOR_ADMIN'=>'','API_ARGS'=>'','WEB_OPEN'=>''];
+	$replace = ['GAKU_URA_VERSION'=>GAKU_URA_VERSION,'CONFIG'=>'','WARNING'=>'','FOR_ADMIN'=>'','WEB_OPEN'=>''];
 	if ($from === 'home'){
 		/* ユーザーホーム */
 		if(!$is_login) return exit_mv('./login/');
@@ -219,7 +218,7 @@ function main(string $from):int{
 		$uri_dir = h(str_replace('..','',$_GET['Dir']??''));
 		$perm_list = ['no'=>0,'DIR'=>0755,'CGI'=>0745,'CGI2'=>0755,'STATIC'=>0644,'STATIC2'=>0666,'MPRIVATE'=>0604,'PRIVATE'=>0600];
 		$replace['TITLE'] = '管理機能';
-		foreach(['max_file_uploads']as$i) $api_args[$i]=ini_get($i);
+		$replace['MAX_FILE_UPLOADS'] = ini_get('max_file_uploads');
 		#要点ファイルショートカット
 		$scut = [];
 		$api_args['u_root'] = $conf->u_root;
@@ -278,7 +277,7 @@ function main(string $from):int{
 					if (not_empty($_POST['new_name'])){
 						$n = h($_POST['new_name']);
 						$p = $current_dir.'/'.$n;
-						$d = h($_POST['new_path']);
+						$d = str_replace('..','',h($_POST['new_path']));
 						if (not_empty($d)){
 							if(!str_starts_with($d,'/')) $d='/'.$d;
 							if(!str_ends_with($d,'/')) $d.='/';
@@ -564,7 +563,8 @@ function main(string $from):int{
 				$f = $user->user_dir.'/html/upgrade_form.html';
 				$replace['FORM'] = is_file($f)?file_get_contents($f):'';
 				remove_comment_rows($replace['FORM'], '<!--','-->');
-				$replace['FORM'] = nreplace($replace['FORM'], '{CSRF_TOKEN}', $conf->set_csrf_token('admin__upgrade'), 1);
+				$replace['CSRF_TOKEN'] = $conf->set_csrf_token('admin__upgrade');
+				foreach($replace as $k=>$v) $replace['FORM']=str_replace($replace['FROM'],'{'.$k.'}',GakuUra::h($v));
 			}
 		} elseif (($_GET['File']??'')!=='' && strpos($_GET['File'],'..')===false && strpos($_GET['File'], '/')===false){
 			#ファイルがある
@@ -786,6 +786,5 @@ function main(string $from):int{
 		$replace['CSRF_TOKEN'] = $conf->set_csrf_token('mail');
 	}
 	$conf->content_type('text/html');
-	foreach($api_args as $k=>$v) $replace['API_ARGS'].=$k.'="'.$v.'" ';
 	return $conf->htmlf('users', $from, $replace);
 }

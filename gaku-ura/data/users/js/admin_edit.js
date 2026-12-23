@@ -8,16 +8,16 @@ const key_m = "gaku-ura_editor_mode";
 const key_f = "gaku-ura_editor_fontSize";
 const tprefix = "gaku-ura_table_";
 /*! ace (web)ace.c9.io !*/
-const cdn_a = "https://cdnjs.cloudflare.com/ajax/libs/ace/1.43.3/ace.js";
-const q = (new URL(document.location)).searchParams;
+const cdn_a = "https://cdnjs.cloudflare.com/ajax/libs/ace/1.45.2/ace.js";
 const popup = new POPUP();
 const mem_p = $QS('[name="new_path"]').value;
-const file_name = $QS('[name="new_name"]').value;
-const d = file_name.toLowerCase().endsWith(".csv")?",":"\t";
+const cd = (new URL(location)).searchParams.get("Dir")??"";
+const file = $QS('[name="name"]').value;
+const d = file.toLowerCase().endsWith(".csv")?",":"\t";
 let cols = 0;
 let rows = 0;
 function start_editor(){
-	if($ID("text")) return /(\.tsv|\.csv)$/i.test(file_name)?table_editor():new TextEditor();
+	if($ID("text")) return /(\.tsv|\.csv)$/i.test(file)?table_editor():new TextEditor();
 	if ($QS('[name="submit_type"]').value === "edit_file"){
 		const p = document.createElement("div");
 		const r = document.createElement("a");
@@ -43,12 +43,8 @@ function start_editor(){
 		});
 	}
 }
-function pd(e){
-	e.preventDefault();
-}
-function sc(){
-	$QS('[type="submit"]').click();
-}
+function pd(e){e.preventDefault();}
+function sc(){$QS('[type="submit"]').click();}
 function table_editor(){
 	const tw = document.createElement("div");
 	const table = document.createElement("table");
@@ -211,7 +207,7 @@ function table_editor(){
 	});
 }
 //削除の警告・非同期投稿
-async function save_change(e){
+async function _s(e){
 	pd(e);
 	if (await reload_csrf("csrf_token")){
 		const c = $QS('[name="remove"]:checked');
@@ -331,13 +327,11 @@ class TextEditor{
 	editor(){
 		this.#m = this.#m1.value;
 		if(this.#m===this.#mf) return;
-		switch (this.#m){
-			case "normal":
+		if (this.#m==="normal"){
 			if(this.#h) $ID("text").value=this.#h.getValue();
 			this.#ae.style.display = "none";
 			$ID("text").style.display = "block";
-			break;
-			case "ace":
+		} else if (this.#m==="ace"){
 			$ID("text").style.display = "none";
 			this.#ae.style.display = "block";
 			if ($ID("include_ace")){
@@ -349,8 +343,7 @@ class TextEditor{
 				document.body.appendChild(s);
 				s.addEventListener("load", ()=>{this.ace();});
 			}
-			break;
-			case "exit":
+		} else if (this.$m==="exit"){
 			const f = $QS('input[name="new_name"]').value;
 			if(f.endsWith(".csv") || f.endsWith(".tsv")){
 				this.#p.remove();
@@ -361,7 +354,6 @@ class TextEditor{
 				$ID("exit").click();
 			}
 			return;
-			break;
 		}
 		this.#mf = this.#m;
 		localStorage.setItem(key_m, this.#mt.indexOf(this.#m));
@@ -404,9 +396,7 @@ class TextEditor{
 	}
 	async sync(){
 		try{
-			const d = q.get("Dir");
-			const f = q.get("File");
-			const r = await fetch("?Dir="+d+"&File="+f+"&download&async");
+			const r = await fetch("?Dir="+cd+"&File="+file+"&download&async");
 			const t = await r.text();
 			if (this.#t !== t){
 				$ID("text").value = t;
@@ -425,9 +415,7 @@ class TextEditor{
 	//readfileじゃないと取得出来ないファイルの閲覧
 	async reload(){
 		try{
-			const d = q.get("Dir");
-			const f = q.get("File");
-			const r = await fetch("?Dir="+d+"&File="+f+"&download&async");
+			const r = await fetch("?Dir="+cd+"&File="+file+"&download&async");
 			const v = await r.text();
 			$ID("text").value = v;
 			if(this.#m==="ace"){
@@ -450,5 +438,5 @@ class TextEditor{
 		}
 	}
 }
-$ID("form").addEventListener("submit", save_change);
+$ID("form").addEventListener("submit", _s);
 start_editor();
