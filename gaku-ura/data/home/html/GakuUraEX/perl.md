@@ -95,16 +95,16 @@ index.plで呼び出すのは**mainではなくgMainに**なっていますが�
 * <span class="pg_function">base64_encode($string,文字セット=B64,長さが4の倍数に足らないぶん「=」で埋める=1):<b>string</b></span> base64変換します。第二引数で任意の64文字セットを指定できます。
 * <span class="pg_function">base64_decode($string,文字セット):<b>string</b></span> base64エンコードを元に戻します。
 * <span class="pg_function">basename($path):<b>string</b></span> 最後に出現した「/」または「\\」までの文字列を取り除きファイル名を返します。例: basename('/var/www/html/index.html') => 'index.html'
-* <span class="pg_function">dirname($path,$n=1):<b>string</b></span> $pathを、$n回上の階層に遡ったパスを返します。
+* <span class="pg_function">dirname($path,$n=<i>1</i>):<b>string</b></span> $pathを、$n回上の階層に遡ったパスを返します。
 * <span class="pg_function">readfile($file)</span> $fileの内容を標準出力します。
 * <span class="pg_function">file_get_contents($file):<b>string</b></span> ファイルの内容を全部取得します。ファイルが存在しない場合は空文字を返します。
-* <span class="pg_function">file_put_contents($file,$content,$flag=0):<b>int</b></span> ファイルを書き込みます。$flagにはLOCK_EX, FILE_APPENDをビットマスクで指定できます。
+* <span class="pg_function">file_put_contents($file,$content,$flag=<i>0</i>):<b>int</b></span> ファイルを書き込みます。$flagにはLOCK_EX, FILE_APPENDをビットマスクで指定できます。
 * <span class="pg_function">scandir($dir):<b>array</b></span> phpのscandirの互換です。ただし、SCANDIR_SORT_DESCENDINGフラグ指定時の結果は、フォルダ,ファイルの順番でソートされます。
 * <span class="pg_function">mime_content_type($file):<b>string</b></span> ファイルのmimeタイプを返します。不明テキストファイルはtext/plain、不明バイナリファイルはapplication/octet-streamになります。
-* <span class="pg_function">shell_exec(@command_list):<b>string</b></span> コマンド引数のリストが引数です。返り値は実行結果の標準出力内容です。例: shell_exec('perl', '-e', 'print(join("\n",@INC))')、shell_exec('シェルスクリプトのソースコード')
+* <span class="pg_function">shell_exec(@command_list):<b>string</b></span> コマンド引数のリストが引数です。返り値は実行結果の標準出力内容です。例: shell_exec(<span class="pg_str">'perl'</span>, <span class="pg_str">'-e'</span>, <span class="pg_str">'print(join("\n",@INC))'</span>)、shell_exec(<span class="pg_str">'シェルスクリプトのソースコード'</span>)
 * <span class="pg_function">setcookie($key,$value,$expires,$path)</span> ヘッダーにクッキー情報を送信します。phpのsetcookieの互換です。
 * <span class="pg_function">header($string)</span> httpレスポンスヘッダーを送信します。(実際はバッファーに保存し、プログラム終了または初回echo関数呼び出し、あるいはclean_requestで送信します。)「Location:...」は自動的に302ステータスを設定します。
-* <span class="pg_function">http_response_code($code=undef,$message=undef):<b>int</b></span> phpのhttp_response_codeの互換です。引数を指定しなかった場合は現在のステータスコードを返します。
+* <span class="pg_function">http_response_code($code=<b>undef</b>,$message=<b>undef</b>):<b>int</b></span> phpのhttp_response_codeの互換です。引数を指定しなかった場合は現在のステータスコードを返します。
 * <span class="pg_function">echo($string)</span> $stringを標準出力します。２つ目以上の引数は未定義動作します。
 * <span class="pg_function">array_unique(@array):<b>array</b></span> 配列の重複要素を削除します。
 * <span class="pg_function">array_search($search,@array):<b>int</b></span> $searchを@arrayから探し、その添字を返します。無ければ-1を返します。
@@ -138,6 +138,7 @@ index.plで呼び出すのは**mainではなくgMainに**なっていますが�
 * <span class="pg_function">file_compress($file, $type, $to=<b>undef</b>):<b>bool</b></span> ファイルを指定したタイプに圧縮します。失敗すると<span class="pg_type">0</span>を返します。$toが指定されないか<span class="pg_type">undef</span>の場合は一時ファイルに作成してダウンロードさせます。
 * <span class="pg_function">rmdir_all($dir)</span> rm -r と同じように、ディレクトリが空でなくてもディレクトリを削除します。
 * <span class="pg_function">read_conf($file):<b>hash</b></span> ini形式のファイルを読み込んで連想配列にします。
+* <span class="pg_function">write_conf($file,$key,$value,$section=''):<b>bool</b></span> ini形式のファイルの値を書き換え、または追加します。追加の場合は$sectionの直下に追記されます。$sectionが見つからない、未設定の場合は、ファイルの末尾に追記されます。
 * <span class="pg_function">pass($pw):<b>string</b></span> sha256ハッシュ化します。$pwが空のときはハッシュ化しません。
 * <span class="pg_function">remove_comment_rows($code, $開始=<s>'/\*'</s>, 終了=<s>'\*/'</s>):<b>string</b></span> すべてのコメントアウトを除去します。(**破壊的関数です。**) **文字列リテラルなどは無視されます。**
 * <span class="pg_function">css_out($file):<b>string</b></span> cssを軽量化します。
@@ -192,7 +193,7 @@ GakuUra::file_unlock(<s>'log_file'</s>);
 * <span class="pg_function">GakuUra::set_csrf_token($name,$最小値=<u>32</u>,$最大値=<u>64</u>):<b>string</b></span> #csrfトークンを設定し、設定したトークンを返します。
 * <span class="pg_function">GakuUra::check_csrf_token($name, $送信されたcsrfトークン, $リファラチェックするか):<b>bool</b></span> csrfトークンの照合をした結果を返します。
 
-GakuUra::set_csrf_token, GakuUra::check_csrf_token はセットで使います。第一引数の$nameは、揃えてください。例: $name='bbs_submit_message'
+GakuUra::set_csrf_token, GakuUra::check_csrf_token はセットで使います。第一引数の$nameは、揃えてください。例: $name=<span class="pg_str">'bbs_submit_message'</span>
 * <span class="pg_function">GakuUra::form_die():<b>int</b></span> 送信データが不正な場合にエラー処理として使います。not_foundと同様、quitを呼び出しますが、returnと合わせて使ってください。
 * <span class="pg_function">GakuUra::html_mail($to, $title, $msg, @headers=[]):<b>bool</b></span> htmlメールを送信します。$msgはbodyタグの中身だけを書いてください。成功は1、失敗は0が返ってきます。
 * <span class="pg_function">GakuUra::upgrade($tar_gz, <b>ref</b> $reduced=<b>undef</b>):<b>int</b></span> $tar_gzを、$d_root以下に上書き展開します。返り値はステータスコードです。
@@ -235,24 +236,25 @@ perl版は、password_hash、password_verifyをphp互換関数として追加し
 * <span class="pg_function">GakuUraUserH($string):<b>string</b></span> "\t"をhtmlエンティティにサニタイズします。
 * <span class="pg_function">GakuUraUser::user_data_convert(@row):<b>hash</b></span> @GakuUraUser::user_list_keysの順番に並んだ配列を、列名でアクセス可能な連想配列(user_data形式)に変換します。
 
-user_dataの形式
+**user_dataの形式**
 user_list.tsvのadmin列は、権限レベルに次いで、半角スペース区切りでグループラベルを複数指定できます。
 しかし、user_data形式では、admin値はintキャストされます。
 代わりに、group値が、実際のadmin列に指定されているデータを配列に変換してセットされます。
-{'id'=>int,'name'=>string,'mail'=>string,'passwd'=>string,'admin'=>int,'profile'=>string,'enable'=>int,'group'=>[int, string...]}
+```
+{<s>'id'</s>=><b>int</b>,<s>'name'</s>=><b>string</b>,<s>'mail'</s>=><b>string</b>,<s>'passwd'</s>=><b>string</b>,<s>'admin'</s>=><b>int</b>,<s>'profile'</s>=><b>string</b>,<s>'enable'</s>=><b>int</b>,<s>'group'</s>=>[<b>int</b>, <b>string</b>...]}```
 * <span class="pg_function">GakuUraUser::login_check():<b>hash</b></span> 返り値は、['result'=>ログイン中ならtrue・違うとfalse, 'user_data'=>user_data形式の連想配列リファレンス]という形式の連想配列です。
 * <span class="pg_function">GakuUraUser::try_login($name, $passwd, ログインが成功したらリダイレクトするか=<b>0</b>):<b>int</b></span> ユーザー名またはメールアドレスと、パスワードを使ってログインできるか試します。成功すると、セッションに保存します。
 
-try_loginの返り値:
+**try_loginの返り値**:
 0: 成功, 1: 未入力の項目があります, 2: ユーザー名またはパスワードが間違っています
 * <span class="pg_function">GakuUraUser::user_exists($name, $mail=<s>''</s>):<b>int</b></span> $nameまたは$mailのユーザーが存在するかどうかを調べます。存在しなければ0を、存在すればユーザーidを返します。
 * <span class="pg_function">GakuUraUser::change_user_data(<b>ref</b> $user_data):<b>int</b></span> ユーザー登録情報を変更します。引数は完全なuser_data形式の連想配列リファレンスを入力します。$user_data->['id']が0または存在しなければ新規登録として処理します。
 
-change_user_dataの返り値:
+**change_user_dataの返り値**:
 0: 成功, 1: 名前が無い, 2: 名前が長すぎる, 3: 名前またはメールアドレスは他のユーザーが使っている, 4: パスワードがハッシュ化されていないなど形式に誤りがある
 * <span class="pg_function">GakuUraUser::permitted($file, <b>ref</b> $user_data, 書き込みしたいか=<b>0</b>, ダウンロードしたいか=<b>0</b>):<b>bool</b></span> そのユーザーが、$fileに対して権限があるかどうかを判定します。権限があればtrue、無ければfalseを返します。
 
-permittedの例:
+**permittedの例**:
 閲覧権限を確認: GakuUraUser::permitted(絶対パス,login_checkなどで取得したuser_data)
 編集権限を確認: GakuUraUser::permitted(絶対パス,login_checkなどで取得したuser_data,1)
 ダウンロード権限を確認: GakuUraUser::permitted(絶対パス,login_checkなどで取得したuser_data,1,1)
