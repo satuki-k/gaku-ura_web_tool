@@ -896,8 +896,6 @@ class GakuUra{
 		foreach (path_list($this->d_root) as $p){
 			if(!str_starts_with($p,$this->system_dir))foreach(['pl','py','cgi','fcgi']as$i)if(str_ends_with($p,'.'.$i)) chmod($p,0745);
 		}
-		$s = session_save_path();
-		if(($this->config['cgi.session_dir']??'')!==$s) write_conf($this->config_file,'cgi.session_dir',$s,'cgi');
 		return $r;
 	}
 }
