@@ -303,6 +303,46 @@ function read_conf(string $file):array{
 	fclose($fp);
 	return $c;
 }
+function write_conf(string $file, string $key, string|int $v, string $sect=''):bool{
+	$d = 0;
+	$l = 0;
+	$s = 0;
+	if($sect) $sect='['.$sect.']'."\n";
+	$t = [];
+	if(is_string($v)) $v='"'.lreplace(lreplace(rreplace(rreplace($v,'"'),"'"),'"'),"'").'"';
+	$v = $key.' = '.$v."\n";
+	if (!file_exists($file)){
+		file_put_contents($file, $sect.$v."\n", LOCK_EX);
+		return true;
+	}
+	if(!is_file($file)) return false;
+	$fp = fopen($file, 'r');
+	while (($i=fgets($fp)) !== false){
+		++$l;
+		$e = strpos($i, '=');
+		if (!$e||in_array(trim($i)[0],[';','#','['],true)){
+			$t[] = $i;
+			if($sect&&$i===$sect) $s=$l;
+			continue;
+		}
+		if (trim(substr($i,0,$e)) === $key){
+			$t[] = $v;
+			++$d;
+		} else {
+			$t[] = $i;
+		}
+	}
+	fclose($fp);
+	if (!$d){
+		if ($sect && $s){
+			$t[$s-1] .= $v;
+		} else {
+			$t[] = $sect."\n".$v;
+		}
+	}
+	file_put_contents($file, implode('',$t), LOCK_EX);
+	return true;
+}
 #ハッシュ化
 function pass(string $pw):string{return $pw===''?'':hash('sha256',$pw);}
 #複数行コメントアウト除去
@@ -856,6 +896,8 @@ class GakuUra{
 		foreach (path_list($this->d_root) as $p){
 			if(!str_starts_with($p,$this->system_dir))foreach(['pl','py','cgi','fcgi']as$i)if(str_ends_with($p,'.'.$i)) chmod($p,0745);
 		}
+		$s = session_save_path();
+		if(($this->config['cgi.session_dir']??'')!==$s) write_conf($this->config_file,'cgi.session_dir',$s,'cgi');
 		return $r;
 	}
 }

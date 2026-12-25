@@ -86,6 +86,7 @@ main();
 * <span class="pg_function">file_compress(<b>string</b> <i>$file</i>, <b>string</b> <i>$type</i>, ?<b>string</b> <i>$to</i>):<b>bool</b></span> ファイルを指定したタイプに圧縮します。失敗すると<span class="pg_type">false</span>を返します。<span class="pg_val">$to</span>が指定されないか<span class="pg_type">null</span>の場合は一時ファイルに作成してダウンロードさせます。
 * <span class="pg_function">rmdir_all(<b>string</b> <i>$dir</i>):<b>void</b></span> rm -r と同じように、ディレクトリが空でなくてもディレクトリを削除します。
 * <span class="pg_function">read_conf(<b>string</b> <i>$file</i>):<b>array</b></span> ini形式のファイルを読み込んで連想配列にします。
+* <span class="pg_function">write_conf(<b>string</b> <i>$file</i>,<b>string</b> <i>$key</i>,<b>string</b>\|<b>int</b> <i>$value</i>,<b>string</b> <i>$section</i>=<s>''</s>):<b>bool</b></span> ini形式のファイルの値を書き換え、または追加します。追加の場合は<span class="pg_val">$section</span>の直下に追記されます。<span class="pg_val">$section</span>が見つからない、未設定の場合は、ファイルの末尾に追記されます。
 * <span class="pg_function">pass(<b>string</b> <i>$pw</i>):<b>string</b></span> sha256ハッシュ化します。<span class="pg_val">$pw</span>が空のときはハッシュ化しません。
 * <span class="pg_function">remove_comment_rows(<b>string</b> <i>$code</i>, <b>string</b> <i>開始</i>=<s>'/\*'</s>, <b>string</b> <i>終了</i>=<s>'\*/'</s>):<b>string</b></span> すべてのコメントアウトを除去します。(**破壊的関数です。**) **文字列リテラルなどは無視されます。**
 * <span class="pg_function">css_out(<b>string</b> <i>$file</i>):<b>string</b></span> cssを軽量化します。

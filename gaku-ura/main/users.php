@@ -563,8 +563,7 @@ function main(string $from):int{
 				$f = $user->user_dir.'/html/upgrade_form.html';
 				$replace['FORM'] = is_file($f)?file_get_contents($f):'';
 				remove_comment_rows($replace['FORM'], '<!--','-->');
-				$replace['CSRF_TOKEN'] = $conf->set_csrf_token('admin__upgrade');
-				foreach($replace as $k=>$v) $replace['FORM']=str_replace($replace['FROM'],'{'.$k.'}',GakuUra::h($v));
+				$replace['FORM'] = str_replace('{CSRF_TOKEN}',$conf->set_csrf_token('admin__upgrade'),$replace['FORM']);
 			}
 		} elseif (($_GET['File']??'')!=='' && strpos($_GET['File'],'..')===false && strpos($_GET['File'], '/')===false){
 			#ファイルがある
