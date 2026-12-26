@@ -6,7 +6,7 @@
  * phpはfastcgi動作確認を行っていません。
 */
 #gaku-ura標準lib
-const GAKU_URA_VERSION = '9.9.8_php';
+const GAKU_URA_VERSION = '9.9.9_php';
 const WEEK_LIST = [
 	'ja'=>['日','月','火','水','木','金','土'],
 	'en'=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
@@ -826,6 +826,7 @@ class GakuUra{
 		$d = explode("'", $_SESSION['csrf_token__'.$name]??'');
 		$a = strpos($d[1]??'', '://');
 		$b = strpos($this->referer, '://');
+		if($_SESSION['csrf_token__'.$name]??'') $_SESSION['csrf_token__'.$name]='';
 		return $t&&$d[0]===$t&&(!$ref||($a&&$b&&substr($d[1],$a+3)===substr($this->referer,$b+3)));
 	}
 	public function form_die():int{return quit($this->htmlf('404','form_die',[]));}
