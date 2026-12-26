@@ -25,7 +25,7 @@ gaku-ura/data/default/default.html や、GakuUra::htmlの引数または「#!opt
 <b>&lt;meta</b> <b>name</b>=<i>"description"</i> <b>content=</b><i>"&#123;DESCRIPTION&#125;"</i><b>&gt;</b>
 <b>&lt;title&gt;</b>&#123;TITLE&#125;&#123;SITE_TITLE&#125;<b>&lt;/title&gt;</b>
 <b>&lt;link</b> <b>rel=</b><i>"stylesheet"</i> <b>href=</b><i>"&#123;CSS_URL&#125;"</i><b>&gt;</b>
-<b>&lt;link</b> <b>rel=</b><i>"icon"</i> <b>href=</b><i>"/favicon.ico"</i><b>&lt;</b>
+<b>&lt;link</b> <b>rel=</b><i>"icon"</i> <b>href=</b><i>"/favicon.ico"</i><b>&gt;</b>
 <b>&lt;/head&gt;</b>
 <b>&lt;body&gt;</b>
 &#123;CONTENT&#125;
