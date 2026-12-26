@@ -79,6 +79,9 @@ button:hover{
 }
 
 /* file一覧 */
+#file_list{
+	font:1em/1.4 monospace;
+}
 #exit{
 	border:solid 1px #fff;
 	background:#f0b;

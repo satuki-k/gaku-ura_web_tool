@@ -287,6 +287,8 @@ class TextEditor{
 		this.#p.append(this.#m1);
 		this.#p.append(this.#f);
 		this.#p.append(w);
+		this.#m1.id = "editor_menu";
+		this.#f.id = "editor_fsize";
 		$QS("#form p").before(this.#p);
 		$ID("form").after(this.#ae);
 		$ID("text").value===""?this.reload():this.setup();

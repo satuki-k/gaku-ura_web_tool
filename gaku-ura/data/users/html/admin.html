@@ -29,7 +29,7 @@
 							<option value="/robots.txt">/robots.txt</option>
 						</select>
 					</label>
-					<label id="new_name"><ruby><rb>名前</rb><rt>name</rt></ruby><input type="text" name="name" id="name"></label>
+					<label id="new_name"><ruby><rb>名前</rb><rt>name</rt></ruby><input type="text" name="name" id="name" autocomplete="off"></label>
 					<span>　</span>
 					<label id="files"><ruby><rb>ﾌｧｲﾙをｱｯﾌﾟﾛｰﾄﾞ</rb><rt>upload file</rt></ruby><input type="file" name="file0" id="file"></label>
 					<span> </span>
@@ -43,7 +43,13 @@
 		</tr>
 		<tr><td colspan="4">{SHORTCUT}</td></tr>
 		<tr><td colspan="4">{PATH}</td></tr>
-		<tr><th><ruby><rb>名 前</rb><rt>name</rt></ruby></th><th><ruby><rb>編 集</rb><rt>edit</rt></ruby></th><th><ruby><rb>詳 細</rb><rt>detail</rt></ruby></th><th><ruby><rb>更 新</rb><rt>time</rt></ruby></th></tr>
+		<tr>
+			<th><ruby><rb>名 前</rb><rt>name</rt></ruby></th>
+			<th><ruby><rb>編 集</rb><rt>edit</rt></ruby></th>
+			<th><ruby><rb>説 明</rb><rt>detail</rt></ruby></th>
+			<th><ruby><rb>サイズ</rb><rt>size</rt></ruby></th>
+			<th><ruby><rb>更 新</rb><rt>time</rt></ruby></th>
+		</tr>
 	</thead>
 	<tbody id="file_list">
 		{FILE_LIST}

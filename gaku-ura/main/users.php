@@ -715,12 +715,12 @@ function main(string $from):int{
 			foreach ($files as $f){
 				if($f==='.'||$f==='..') continue;
 				$file = $current_dir.'/'.$f;
-				$fmt = '<tr><td><a href="?Dir=%s"%s url="'.mkurl($file,$conf).'">'.$f.'</a></td><td><a href="?Dir=%s&Menu=edit">編集</a></td><td>%s '.file_perm($file).'</td><td>'.date('Y-m/d H:i',filemtime($file)).'</td></tr>';
+				$fmt = '<tr><td><a href="?Dir=%s" class="file_name%s" url="'.mkurl($file,$conf).'">'.$f.'</a></td><td><a href="?Dir=%s&Menu=edit" class="edit_link">編集</a></td><td>%s</td><td>%s</td><td>'.date('Y年m月d日 H:i',filemtime($file)).'</td></tr>';
 				if (is_dir($file)){
-					$p .= sprintf($fmt, $u.$f,' class="dir"',$u.$f,count(scandir($file))-2 .'item');
+					$p .= sprintf($fmt, $u.$f,' dir',$u.$f,'フォルダ',count(scandir($file))-2 .'item');
 				} else {
 					$e = str_ends_with($f,'.db')?'&Menu=edit_db':'';
-					$p .= sprintf($fmt, $uri_dir.'&File='.$f.$e,'',$uri_dir.'&File='.$f,mime_content_type($file).' '.fsz($file));
+					$p .= sprintf($fmt, $uri_dir.'&File='.$f.$e,'',$uri_dir.'&File='.$f,mime_content_type($file),fsz($file));
 				}
 			}
 			$replace['FILE_LIST'] = $p;

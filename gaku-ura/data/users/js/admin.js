@@ -25,21 +25,40 @@ async function _s(e){
 	pd(e);
 	if(await reload_csrf("csrf_token")) $ID("form").submit();
 }
+async function _r(c){
+	if (c === 302){
+		if(await popup.confirm("ログアウトしました。リロードしてください。")) location.reload();
+	} else if (c === 403){
+		popup.alert("編集権限がありません。");
+	} else if (c === 404){
+		if(await popup.confirm("ファイルまたはディレクトリが存在しません。")) location.reload();
+	} else {
+		return true;
+	}
+	return false;
+}
 async function edit_s(u,k,v){
 	try{
 		const l = u+"&async";
 		const r = await fetch(l);
-		const t = await r.json();
-		const j = {"csrf_token":t["CSRF_TOKEN"],"name":t["NAME"],"submit":t["SUBMIT_TYPE"],"new_name":"","new_path":"","perm":"no"};
-		j[k] = v;
-		const p = await new URLSearchParams(j);
-		await fetch(l,{
-			referrer:l,
-			method:"POST",
-			headers:{"content-type":"application/x-www-form-urlencoded"},
-			body:p.toString()
-		});
-	}catch{}
+		if (r.ok){
+			const t = await r.json();
+			const j = {"csrf_token":t["CSRF_TOKEN"],"name":t["NAME"],"submit":t["SUBMIT_TYPE"],"new_name":"","new_path":"","perm":"no"};
+			j[k] = v;
+			const p = await new URLSearchParams(j);
+			const s = await fetch(l,{
+				referrer:l,
+				method:"POST",
+				headers:{"content-type":"application/x-www-form-urlencoded"},
+				body:p.toString()
+			});
+			return _r(s.status);
+		}
+		return _r(r.status);
+	}catch{
+		await popup.alert("失敗しました。");
+	}
+	return false;
 }
 async function dg(e){
 	if(e.type!=="dragleave") pd(e);
@@ -102,7 +121,7 @@ function fmo(e){
 }
 function fmd(e){
 	pd(e);
-	this.querySelector("a").click();
+	this.querySelector(".file_name").click();
 }
 function fm(){
 	mclose(0);
@@ -118,14 +137,16 @@ function fm(){
 function mv(e){
 	pd(e);
 	const r = f.querySelector(".select_row");
-	const a = r.querySelectorAll("a");
+	const a = r.querySelector(".file_name");
+	const fname = a.textContent;
+	const ed = r.querySelector(".edit_link");
 	const n = document.createElement("input");
 	const l = document.createElement("tr");
 	const d = document.createElement("td");
 	mclose(e);
 	n.type = "text";
 	n.style.width = "100%";
-	n.value = n.placeholder = a[0].textContent;
+	n.value = n.placeholder = fname;
 	d.colSpan = 4;
 	d.append(n);
 	l.append(d);
@@ -136,14 +157,15 @@ function mv(e){
 	const rn = async (e)=>{
 		n.onblur = null;
 		n.onkeydown = null;
-		if (e.key!=="Escape" && a[0].textContent !== n.value && /^[^"'&?\/\\|\[\]\*=]+$/.test(n.value)){
-			await edit_s(a[1].href, "new_name", n.value);
-			const i = new RegExp(a[0].textContent+"$");
-			const j = a[0].href.replace(i, n.value);
-			a[1].href = a[1].href.replace(a[0].href, j);
-			a[0].href = j;
-			a[0].setAttribute("url", a[0].getAttribute("url").replace(i, n.value));
-			a[0].textContent = n.value;
+		if (e.key!=="Escape" && fname!==n.value && /^[^"'&?\/\\|\[\]\*=]+$/.test(n.value)){
+			if (await edit_s(ed.href,"new_name",n.value)){
+				const i = new RegExp(fname+"$");
+				const j = a.href.replace(i, n.value);
+				ed.href = ed.href.replace(a.href, j);
+				a.href = j;
+				a.setAttribute("url", a.getAttribute("url").replace(i, n.value));
+				a.textContent = n.value;
+			}
 		}
 		l.remove();
 		r.style.display = "table-row";
@@ -159,18 +181,18 @@ async function rm(e, s){
 	move_file = 1;
 	const n = [];
 	s.forEach((i)=>{
-		const a = i.querySelector('a');
+		const a = i.querySelector(".file_name");
 		n.push(a.innerHTML);
 	});
 	if (!(await popup.confirm('<div style="overflow-y:scroll;max-height:50vh;">'+n.join("　")+"</div> を削除しますか？ 実行すると<b>停止できません。</b>"))){
-		move_file = 0;
-		return;
+		return(move_file=0);
 	}
 	prs("removing files...");
 	for (let i = 0;i < s.length;++i){
-		await edit_s(s[i].querySelectorAll("a")[1].href, "remove", "yes");
-		s[i].remove();
-		fm();
+		if (await edit_s(s[i].querySelector(".edit_link").href,"remove","yes")){
+			s[i].remove();
+			fm();
+		}
 	}
 	move_file = 0;
 	await reload_csrf("csrf_token");
@@ -181,12 +203,12 @@ async function extract(e, s){
 	move_file = 1;
 	const n = [];
 	s.forEach((i)=>{
-		const a = i.querySelector('a');
+		const a = i.querySelector('.file_name');
 		n.push(a.innerHTML);
 	});
 	prs("extracting files...");
 	for (let i = 0;i < s.length;++i){
-		await edit_s(s[i].querySelectorAll("a")[1].href, "extract", "yes");
+		await edit_s(s[i].querySelector(".edit_link").href, "extract", "yes");
 		fm();
 	}
 	move_file = 0;
@@ -196,9 +218,7 @@ async function extract(e, s){
 }
 function mopen(e){
 	pd(e);
-	if (move_file){
-		return popup.alert("別の操作を実行中です。");
-	}
+	if(move_file) return popup.alert("別の操作を実行中です。");
 	if(g.style.display!=="none") mclose(e);
 	const s = f.querySelectorAll(".select_row");
 	const cd = (new URL(location)).searchParams.get("Dir")??"";
@@ -212,12 +232,13 @@ function mopen(e){
 		m.rm = 1;
 		m.extract = 1;
 		s.forEach((i)=>{
-			const a = i.querySelector("a");
+			const a = i.querySelector(".file_name");
 			if(a.getAttribute("class")==="dir"||!{EXTRACT_TYPE}.test(a.textContent)) m.extract=0;
 		});
 	} else if (s && s.length){
-		const [a,a2] = s[0].querySelectorAll("a");
-		const _d = a.getAttribute("class") === "dir";
+		const a = s[0].querySelector(".file_name");
+		const a2 = s[0].querySelector(".edit_link");
+		const _d = a.classList.contains("dir");
 		const u = a.getAttribute("url");
 		m.h = a.textContent;
 		if (_d){
