@@ -19,9 +19,10 @@
 
 ## element.js<!id element>
 * <span class="pg_function"><b>object</b> $ID(<s>id_name</s>)</span> id属性の値からDOMを取得します。
-* <span class="pg_function"><b>object</b> $CLASS(<s>class_name</s>)</span> class属性からDOMを取得します。
 * <span class="pg_function"><b>object</b> $QS(<s>css_selector</s>)</span> cssセレクタでDOMを取得します。
 * <span class="pg_function"><b>object</b> $QSA(<s>css_selector</s>)</span> cssセレクタで全部のDOMを取得します。
+* <span class="pg_function"><b>object</b> $HTML(<s>tag</s>)</span> tagのhtml要素を作成します。
+* <span class="pg_function"><b>HTMLElement</b>.updateText(<s>html_text</s>)</span> HTMLElement.innerHTMLを、textContentで比較して新しければ更新します。
 
 使用例
 ```
@@ -29,6 +30,8 @@
 <i>#!include</i> <s>element.js</s>;
 <b>const</b> h1 = $QS(<s>'h1'</s>).innerHTML;
 console.log(<s>'h1の内容:'</s>+h1);
+$QS(<s>"h1"</s>).updateText(h1+<s>"(更新)"</s>);<q>//h1の中身が書き換わる</q>
+setTimeout(()=>{$QS(<s>"h1"</s>).updateText(h1+<s>"(更新)"</s>);},<i>3000</i>);<q>//二回目以降は同じ内容なので書き換わらない</q>
 ```
 
 ## string.js<!id string>

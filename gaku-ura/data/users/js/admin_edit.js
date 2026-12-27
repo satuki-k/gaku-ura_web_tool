@@ -19,8 +19,8 @@ let rows = 0;
 function start_editor(){
 	if($ID("text")) return /(\.tsv|\.csv)$/i.test(file)?table_editor():new TextEditor();
 	if ($QS('[name="submit_type"]').value === "edit_file"){
-		const p = document.createElement("div");
-		const r = document.createElement("a");
+		const p = $HTML("div");
+		const r = $HTML("a");
 		p.style.margin = "1em";
 		r.classList.add("blue_btn");
 		r.href = "#";
@@ -30,9 +30,9 @@ function start_editor(){
 		r.addEventListener("click", (e)=>{
 			pd(e);
 			p.remove();
-			const l = document.createElement("p");
-			const b = document.createElement("label");
-			const t = document.createElement("textarea");
+			const l = $HTML("p");
+			const b = $HTML("label");
+			const t = $HTML("textarea");
 			t.name = "content";
 			t.rows = 25;
 			t.id = "text";
@@ -46,12 +46,12 @@ function start_editor(){
 function pd(e){e.preventDefault();}
 function sc(){$QS('[type="submit"]').click();}
 function table_editor(){
-	const tw = document.createElement("div");
-	const table = document.createElement("table");
-	const tbody = document.createElement("tbody");
-	const add_row = document.createElement("button");
-	const add_col = document.createElement("button");
-	const sort_id = document.createElement("button");
+	const tw = $HTML("div");
+	const table = $HTML("table");
+	const tbody = $HTML("tbody");
+	const add_row = $HTML("button");
+	const add_col = $HTML("button");
+	const sort_id = $HTML("button");
 	const del_row_btns = [];
 	table.id = tprefix;
 	tw.classList.add("table");
@@ -69,11 +69,11 @@ function table_editor(){
 	let c = 0;
 	//table形成
 	$ID("text").value.split("\n").forEach((row)=>{
-		const tr = document.createElement("tr");
+		const tr = $HTML("tr");
 		const l = row.split(d);
 		tr.id = tprefix+c;
-		const td = document.createElement("td");
-		const bn = document.createElement("input");
+		const td = $HTML("td");
+		const bn = $HTML("input");
 		td.style.minWidth = "2em";
 		bn.type = "button";
 		bn.value = "削除";
@@ -83,8 +83,8 @@ function table_editor(){
 		tr.append(td);
 		del_row_btns.push([c,bn]);
 		for (let i = 0;i < col;++i){
-			const td = document.createElement("td");
-			const ip = document.createElement("input");
+			const td = $HTML("td");
+			const ip = $HTML("input");
 			ip.value = l[i]??"";
 			ip.type = "text";
 			ip.id = tprefix+c+","+i;
@@ -117,14 +117,14 @@ function table_editor(){
 	});
 	//行追加
 	add_row.addEventListener("click", (e)=>{
-		const tr = document.createElement("tr");
+		const tr = $HTML("tr");
 		tr.id = tprefix+c;
-		const td = document.createElement("td");
+		const td = $HTML("td");
 		td.style.minWidth = "2em";
 		tr.append(td);
 		for (let i = 0;i < col;++i){
-			const td = document.createElement("td");
-			const ip = document.createElement("input");
+			const td = $HTML("td");
+			const ip = $HTML("input");
 			ip.type = "text";
 			ip.id = tprefix+c+","+i;
 			td.append(ip);
@@ -136,8 +136,8 @@ function table_editor(){
 	//列追加
 	add_col.addEventListener("click", (e)=>{
 		for (let i = 0;i < c;++i){
-			const td = document.createElement("td");
-			const ip = document.createElement("input");
+			const td = $HTML("td");
+			const ip = $HTML("input");
 			ip.type = "text";
 			ip.id = tprefix+i+","+col;
 			td.append(ip);
@@ -191,7 +191,7 @@ function table_editor(){
 		if(!$ID("text").value.endsWith("\n")) $ID("text").value+="\n";
 	};
 	$ID("form").addEventListener("submit", table2text);
-	const r = document.createElement("a");
+	const r = $HTML("a");
 	r.href = "#";
 	r.innerHTML = "テキストエディターに戻す";
 	$QS("#form p").prepend(r);
@@ -255,13 +255,13 @@ class TextEditor{
 	#p;
 	#t;
 	constructor(){
-		this.#ae = document.createElement("pre");
-		this.#m1 = document.createElement("select");
-		const w = document.createElement("label");
-		this.#w = document.createElement("input");
-		this.#f = document.createElement("input");
+		this.#ae = $HTML("pre");
+		this.#m1 = $HTML("select");
+		const w = $HTML("label");
+		this.#w = $HTML("input");
+		this.#f = $HTML("input");
 		this.#h = null;
-		this.#p = document.createElement("p");
+		this.#p = $HTML("p");
 		this.#mt = ["normal","ace","exit"];
 		let m=[];this.#mt.forEach((i)=>{m.push(i);});
 		const v = localStorage.getItem(key_m);
@@ -271,7 +271,7 @@ class TextEditor{
 		m.splice(m.indexOf(this.#m), 1);
 		m.unshift(this.#m);
 		m.forEach((i)=>{
-			const o = document.createElement("option");
+			const o = $HTML("option");
 			o.value = i;
 			o.textContent = i+(i==="exit"?"":" editor");
 			this.#m1.append(o);
@@ -339,7 +339,7 @@ class TextEditor{
 			if ($ID("include_ace")){
 				this.ace();
 			} else {
-				const s = document.createElement("script");
+				const s = $HTML("script");
 				s.src = cdn_a;
 				s.id = "include_ace";
 				document.body.appendChild(s);

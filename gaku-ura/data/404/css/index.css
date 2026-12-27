@@ -1,4 +1,16 @@
 /* 標準エラーページ */
+#!include ../template.css;
+html, body{
+	background:#043;
+	color:#fefefe;
+}
+a, a:visited{
+	color:#ff0;
+	text-decoration:underline wavy;
+}
+h1{
+	color:#fff;
+}
 .msg{
 	padding:.2em;
 	border:solid 1px;
@@ -6,4 +18,5 @@
 .reason{
 	background:#ffe;
 	color:#000;
+	text-decoration:underline wavy #ff0;
 }

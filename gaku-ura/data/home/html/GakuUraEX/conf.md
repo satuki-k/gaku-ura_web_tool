@@ -4,6 +4,10 @@
 # 設定項目一覧
 gaku-ura/conf/gaku-ura.conf に設定出来る項目です。
 <a href="?Page=GakuUraEX">ガイドへ戻る</a>
+
+* <a href="#upgrade.ignore">upgrade.ignoreの活用方法</a>
+* <a href="#cgi.session_dir">cgi.session_dirの補足</a>
+
 |      key      |  value  | default |         説明         |       例       |
 |----------------|--------|------------|-----------|-------|
 | <span class="pg_type">[conf]</span> |
@@ -47,4 +51,31 @@ gaku-ura/conf/gaku-ura.conf に設定出来る項目です。
 | <span class="pg_type">[seo]</span> |
 | seo.enable | 0または1 | <span class="pg_type">0</span> | ld+json自動生成の有効化(未指定と0は無効) | <span class="pg_type">1</span> |
 | seo.author | <span class="pg_type">"list"</span> | | 「タイプ, 作者」の形式 | <span class="pg_str">"Person, 早月"</span> |
+
+## upgrade.ignoreの活用方法<!id upgrade.ignore>
+**upgrade.ignore**を設定する、そのファイルや階層以下の全てのファイルは勝手に変更されなくなります。
+* エラーページをカスタムしたい
+```
+<b>upgrade.ignore</b> = <s>"gaku-ura/data/404"</s>
+```
+
+* このドキュメント(使い方ガイド)をアップグレードの度に取得したくない
+```
+<b>upgrade.ignore</b> = <s>"\
+gaku-ura/data/home/GakuUraEX.html,\
+gaku-ura/data/home/GakuUraEX,\
+gaku-ura/data/js/GakuUraEX.js,\
+gaku-ura/data/css/GakuUraEX"</s>
+```
+**カンマの前後に空白があると、その空白もファイル名の一部とみなされます。**
+
+* ログインページをカスタムしたい
+```
+<b>upgrade.ignore</b> = <s>"gaku-ura/data/users/html/login.html"</s>
+```
+
+## cgi.session_dirの補足<!id cgi.session_dir>
+perl版でセッションを使うためのディレクトリで、このディレクトリが存在し実行と書き込みの権限がある場合に有効な設定です。
+phpが生成したセッションファイルをperl版ライブラリが読み込むことができます。
+**ただし、ログイン出来ないなどの異常事態が発生する場合は、この設定を削除してください。(php版をご利用の場合も!)**
 
