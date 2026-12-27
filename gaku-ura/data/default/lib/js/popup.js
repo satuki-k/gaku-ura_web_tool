@@ -4,7 +4,7 @@
 class POPUP{
 	#w;
 	constructor(style=""){
-		this.#w = document.createElement("div");
+		this.#w = $HTML("div");
 		this.#w.style = subrpos("{","}","#!include popup.css;")+style;
 		this.#w.style.display = "none";
 		this.#w.id = "POPUP";
@@ -22,12 +22,12 @@ class POPUP{
 	/* 通常の警告 */
 	async alert(msg, ok="はーい( ´ ▽ ` )ﾉ"){
 		this.apear();
-		const p = document.createElement("p");
-		const b = document.createElement("button");
+		const p = $HTML("p");
+		const b = $HTML("button");
 		if (typeof(msg) === typeof("")){
 			this.#w.innerHTML = "<p>"+msg+"</p>";
 		} else {
-			const m = document.createElement("p");
+			const m = $HTML("p");
 			m.append(msg);
 			this.#w.append(m);
 		}
@@ -53,13 +53,13 @@ class POPUP{
 	/* 質問 */
 	async confirm(msg, yes="うん分かった", no="い、、、嫌じゃ"){
 		this.apear();
-		const p = document.createElement("p");
-		const y = document.createElement("button");
-		const n = document.createElement("button");
+		const p = $HTML("p");
+		const y = $HTML("button");
+		const n = $HTML("button");
 		if (typeof(msg) === typeof("")){
 			this.#w.innerHTML = "<p>"+msg+"</p>";
 		} else {
-			const m = document.createElement("p");
+			const m = $HTML("p");
 			m.append(msg);
 			this.#w.append(m);
 		}

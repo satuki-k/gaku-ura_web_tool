@@ -3,10 +3,7 @@
 #!include popup.js;
 const popup = new POPUP();
 let tid = 0;
-/* 非同期送信 */
-function clear_warning(){
-	$ID("warning").innerHTML = "";
-}
+function clw(){$ID("warning").innerHTML="";}
 async function send_msg(e){
 	const t = this;
 	e.preventDefault();
@@ -27,7 +24,7 @@ async function send_msg(e){
 			$ID("warning").innerHTML = "error";
 		}
 		$ID("submit_"+t.id).style.display = "inline";
-		setTimeout(clear_warning, 5000);
+		setTimeout(clw, 5000);
 	});
 	x.open("POST", location.href);
 	x.send(f);
@@ -53,32 +50,30 @@ async function edit_msg(e){
 			$ID("warning").innerHTML = "error";
 		}
 		$ID(d).style.display = "none";
-		setTimeout(clear_warning, 5000);
+		setTimeout(clw, 5000);
 	});
 	x.open("POST", location.href);
 	x.send(f);
 }
 
 /* 新着監視 */
-function start_load(span){
-	tid = setInterval(load_msg, span);
-}
-function stop_load(){
-	clearInterval(tid);
-}
+function start_load(span){tid = setInterval(load_msg, span);}
+function stop_load(){clearInterval(tid);}
 async function load_msg(){
-	let p = await new URLSearchParams({"async":"1"});
 	try{
 		const res = await fetch(location.href,{
 			method:"POST",
 			headers:{
 				"content-type":"application/x-www-form-urlencoded"
 			},
-			body:p.toString()
+			body:"async=1"
 		});
 		const r = await res.json();
-		$ID("session_msg").innerHTML = r["SESSION_MSG"];
-		$ID("thread_msg").innerHTML = r["THREAD_MSG"];
+		$QSA('#message .edit').forEach((i)=>{
+			i.removeEventListener("submit", edit_msg);
+		});
+		$ID("session_msg").updateText(r["SESSION_MSG"]);
+		$ID("thread_msg").updateText(r["THREAD_MSG"]);
 		$QSA('[name="csrf_token"]').forEach((i)=>{
 			i.value = r["CSRF_TOKEN"];
 		});
@@ -87,8 +82,6 @@ async function load_msg(){
 		});
 	}catch{}
 }
-$ID("session_form").addEventListener("submit", send_msg);
-$ID("thread_form").addEventListener("submit", send_msg);
+["session","thread"].forEach((i)=>{$ID(i+"_form").addEventListener("submit",send_msg);});
 load_msg();
 start_load(5000);
-

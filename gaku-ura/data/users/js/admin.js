@@ -8,7 +8,7 @@ const popup = new POPUP();
 let move_file = 0;
 const maxfc = parseInt($ID("max_file_uploads").value??20);
 const b = document.body.style.background;
-const g = document.createElement("pre");//クリックメニュー
+const g = $HTML("pre");//クリックメニュー
 g.classList.add("cmenu");
 document.body.append(g);
 const f = $ID('file_list');
@@ -89,7 +89,7 @@ async function dg(e){
 			$ID("files").innerHTML = "";
 			c = 0;
 		}
-		const p = document.createElement("input");
+		const p = $HTML("input");
 		const d = new DataTransfer();
 		p.type = "file";
 		p.name = "file"+i;
@@ -140,9 +140,9 @@ function mv(e){
 	const a = r.querySelector(".file_name");
 	const fname = a.textContent;
 	const ed = r.querySelector(".edit_link");
-	const n = document.createElement("input");
-	const l = document.createElement("tr");
-	const d = document.createElement("td");
+	const n = $HTML("input");
+	const l = $HTML("tr");
+	const d = $HTML("td");
 	mclose(e);
 	n.type = "text";
 	n.style.width = "100%";
@@ -263,7 +263,7 @@ function mopen(e){
 	g.innerHTML = "<p>"+(m.h??"")+"</p>";
 	for (const k of Object.keys(m)){
 		if(!m[k]||typeof(m[k])===typeof("")) continue;
-		const o = document.createElement("a");
+		const o = $HTML("a");
 		o.href = "#";
 		if (k === "extract"){
 			o.innerHTML = "📂すべて展開";

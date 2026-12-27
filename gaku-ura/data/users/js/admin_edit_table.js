@@ -11,21 +11,21 @@ function mkt(e){
 	e.preventDefault();
 	const mem_s = document.body.style.overflowY;
 	document.body.style.overflowY = "hidden";
-	const h = document.createElement("div");
-	const b = document.createElement("p");
-	const c = document.createElement("button");
-	const d = document.createElement("button");
-	const m = document.createElement("button");
-	const f = document.createElement("div");
-	const tn = document.createElement("input");
-	const tl = document.createElement("lable");
-	const isid = document.createElement("input");
-	const isidl = document.createElement("lable");
-	const tb = document.createElement("table");
-	const tr = document.createElement("tr");
-	const thead = document.createElement("thead");
-	const tbody = document.createElement("tbody");
-	const error_msg = document.createElement("p");
+	const h = $HTML("div");
+	const b = $HTML("p");
+	const c = $HTML("button");
+	const d = $HTML("button");
+	const m = $HTML("button");
+	const f = $HTML("div");
+	const tn = $HTML("input");
+	const tl = $HTML("lable");
+	const isid = $HTML("input");
+	const isidl = $HTML("lable");
+	const tb = $HTML("table");
+	const tr = $HTML("tr");
+	const thead = $HTML("thead");
+	const tbody = $HTML("tbody");
+	const error_msg = $HTML("p");
 	const col_list = ["text","select","checkbox","text(1)"];
 	h.classList.add("full_screen");
 	b.style = "display:flex;margin-top:1em;";
@@ -51,7 +51,7 @@ function mkt(e){
 	h.innerHTML = "<h2>SQL文を作成</h2>";
 	h.append(error_msg);
 	["col","type","not null","default value"].forEach((i)=>{
-		const th = document.createElement("th");
+		const th = $HTML("th");
 		th.style.border = "solid 1px";
 		th.textContent = i;
 		tr.append(th);
@@ -60,22 +60,22 @@ function mkt(e){
 	tb.append(thead);
 	tb.append(tbody);
 	const mkcol = ()=>{
-		const tr = document.createElement("tr");
+		const tr = $HTML("tr");
 		col_list.forEach((j)=>{
 			const i = remove_comment_rows(j, "(", ")");
-			const td = document.createElement("td");
+			const td = $HTML("td");
 			td.style.border = "solid 1px";
 			if (i === "select"){
-				const p  = document.createElement(i);
+				const p  = $HTML(i);
 				p.name = j;
 				["TEXT","INTEGER","REAL","BOOL","INT","BLOB","DATE","NUMERIC"].forEach((j)=>{
-					const o = document.createElement("option");
+					const o = $HTML("option");
 					o.value = o.textContent = j;
 					p.append(o);
 				});
 				td.append(p);
 			} else {
-				const p = document.createElement("input");
+				const p = $HTML("input");
 				p.name = j;
 				p.type = i;
 				td.append(p);
@@ -157,16 +157,16 @@ function mkt(e){
 	mkcol();
 	tn.focus();
 }
-const p = document.createElement("p");
-const mt = document.createElement("button");
-const mf = document.createElement("select");
+const p = $HTML("p");
+const mt = $HTML("button");
+const mf = $HTML("select");
 const tn = $ID("table").value;
 const fn = #!include users/js/table_cmd.json;;//json埋め込み
-const rs = document.createElement("pre");
+const rs = $HTML("pre");
 $ID("form").after(rs);
 mf.name = "sql_fn";
 for (const [k,v] of Object.entries(fn)){
-	const o = document.createElement("option");
+	const o = $HTML("option");
 	o.value = o.textContent = k;
 	mf.append(o);
 }
@@ -192,8 +192,8 @@ $ID("ctable").addEventListener("change", sc);
 
 $ID("file").addEventListener("change", async ()=>{
 	const c = await popup.confirm($ID("fstrtl").textContent+"?", "YES", "NO");
-	const l = document.createElement("label");
-	const i = document.createElement("input");
+	const l = $HTML("label");
+	const i = $HTML("input");
 	$ID("fstrt").checked = c;
 	l.textContent = $ID("import").textContent;
 	i.type = "text";

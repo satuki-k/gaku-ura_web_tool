@@ -413,7 +413,7 @@ function to_html(string $text):string{
 	remove_comment_rows($text,'<!--','-->');
 	foreach(['|'=>124,'《'=>12298,'》'=>12299,'*'=>42,'#'=>35,'"'=>34,"'"=>39,'`'=>96,'~'=>126,'\\'=>92]as$k=>$v) $text=str_replace("\\$k","&#$v;",$text);
 	while (($p=subrpos('```','```',$text)) !== ''){
-		$text = str_replace('```'.$p.'```','<pre><code>'.str_replace("\t",'&#9;',str_replace(' ','&nbsp;',$p)).'</code></pre>',$text);
+		$text = str_replace('```'.$p.'```','<pre><code>'.str_replace("\t",'&#9;',$p).'</code></pre>',$text);
 	}
 	$rows = explode("\n", str_replace("\\\n",'',lf($text)));
 	if($rows[count($rows)-1]) $rows[]='';
@@ -661,7 +661,7 @@ class GakuUra{
 		$e = ';';
 		$a = [];
 		while (($p=subrpos($b,$e,$code)) !== ''){
-			$i = lreplace(trim($p),'\/','/');
+			$i = lreplace(trim($p),'\\');
 			$m = '';
 			$f = $this->data_dir.'/'.$i;
 			foreach (['js','css'] as $j){
@@ -764,10 +764,12 @@ class GakuUra{
 		$src = ['js'=>'', 'css'=>$pr.'/css/index.css'];
 		while (($p=subrpos($b,$e,$c)) !== ''){
 			$t = $b.$p.$e;
-			$p = lreplace(trim($p),'/');
+			$p = trim($p);
 			foreach (['js','css'] as $i){
 				if (str_ends_with($p, '.'.$i)){
-					if (is_dir($pr.'/'.$i)){
+					if (str_starts_with($p,'/')){
+						$src[$i] = $d_root.$p;
+					} elseif (is_dir($pr.'/'.$i)){
 						$src[$i] = $pr.'/'.$i.'/'.$p;
 					} elseif (file_exists($pr.'/'.lreplace($p,'../'))){
 						$src[$i] = $pr.'/'.lreplace($p,'../');
@@ -776,7 +778,10 @@ class GakuUra{
 					continue 2;
 				}
 			}
-			if (str_ends_with($p,'.html')){
+			if (str_starts_with($p,'/')){
+				$c = file_get_contents($d_root.$p);
+				if(str_ends_with($p,'.md')) $c=to_html($c);
+			} elseif (str_ends_with($p,'.html')){
 				if(is_file($pr.'/html/'.$p)) $c=str_replace($t,file_get_contents($pr.'/html/'.$p),$c);
 			} elseif (str_ends_with($p,'.md')){
 				if(is_file($pr.'/html/'.$p)) $c=str_replace($t,to_html(file_get_contents($pr.'/html/'.$p)),$c);

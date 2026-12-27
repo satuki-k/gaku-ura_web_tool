@@ -12,7 +12,7 @@ async function reload_csrf(name){
 		const t = await r.text();
 		const f = subrpos("<form ", "</form>", t);
 		if(!f) return;
-		const h = document.createElement("div");
+		const h = $HTML("div");
 		h.innerHTML = "<form "+f+"</form>";
 		h.querySelectorAll('input[type="hidden"]').forEach((k)=>{
 			if(k.name===e.name&&k.type===e.type) e.value=k.value;
