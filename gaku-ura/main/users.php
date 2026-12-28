@@ -675,7 +675,7 @@ function main(string $from):int{
 				}
 				$replace['FORM_AFTER'] = $is_async?'':$f;
 				$replace['DOWNLOAD'] = $d;
-				$u = mkurl($current_file, $conf);
+				$u = mkurl($current_file,$conf);
 				if($u!=='') $replace['WEB_OPEN']='<a href="'.$u.'" target="_blank">WEBで開く</a>';
 			}
 			$replace['CSRF_TOKEN'] = $conf->set_csrf_token('admin__'.$replace['SUBMIT_TYPE']);
@@ -696,7 +696,9 @@ function main(string $from):int{
 			$replace['DOWNLOAD'] = '?Dir='.$uri_dir.'&download';
 		} elseif (isset($_GET['download'])){
 			if(!$user->permitted($current_dir,$user_data,false,true)) return $conf->not_found(false,'権限がありません。');
-			if (!file_compress($current_dir, $_GET['type']??'tar.gz', null)){
+			$fl = [];
+			foreach(path_list($current_dir)as$i)if(!$user->permitted($i,$user_data))$fl[]=$i;
+			if (!file_compress($current_dir, $_GET['type']??'tar.gz',null,$fl)){
 				return $conf->not_found(false,'圧縮失敗');
 			}
 			return 0;

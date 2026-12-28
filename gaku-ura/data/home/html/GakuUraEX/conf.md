@@ -7,6 +7,7 @@ gaku-ura/conf/gaku-ura.conf に設定出来る項目です。
 
 * <a href="#upgrade.ignore">upgrade.ignoreの活用方法</a>
 * <a href="#cgi.session_dir">cgi.session_dirの補足</a>
+* <a href="#login.admin_block">login.admin_blockの重要性</a>
 
 |      key      |  value  | default |         説明         |       例       |
 |----------------|--------|------------|-----------|-------|
@@ -78,4 +79,12 @@ gaku-ura/data/css/GakuUraEX"</s>
 perl版でセッションを使うためのディレクトリで、このディレクトリが存在し実行と書き込みの権限がある場合に有効な設定です。
 phpが生成したセッションファイルをperl版ライブラリが読み込むことができます。
 **ただし、ログイン出来ないなどの異常事態が発生する場合は、この設定を削除してください。(php版をご利用の場合も!)**
+
+## login.admin_blockの重要性<!id login.admin_block>
+サイト管理人以外のユーザーでファイル管理機能の利用を可能にする場合、これを設定することを推奨します。
+管理レベルが4未満のユーザーは、gaku-ura.confやuser_list.tsvを変更出来ないようにしていますが、完全ではありません。
+例えば、中に「gaku-ura/data/users/user_list.tsv」というエントリのあるzipファイルをGakuUra::d_root上で展開するような攻撃が可能です。
+よって、「login.dir」で設定するディレクトリをドキュメントルートを含まない場所に設定するか、「login.allow_ftype」から圧縮ファイル除外を推奨します。
+
+さらに、gaku-ura9.9.10以下では、login.block_dir_downloadを設定しなければ、user_list.tsvなどの機密情報を、権限レベルが4未満のユーザーでも取得できてしまいます。(ディレクトリをダウンロードする操作は、ファイル閲覧権限チェックをすり抜けてしまうため。)
 
