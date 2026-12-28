@@ -13,7 +13,7 @@ const popup = new POPUP();
 const mem_p = $QS('[name="new_path"]').value;
 const cd = (new URL(location)).searchParams.get("Dir")??"";
 const file = $QS('[name="name"]').value;
-const d = file.toLowerCase().endsWith(".csv")?",":"\t";
+const d = /\.csv$/i.test(file)?",":"\t";
 let cols = 0;
 let rows = 0;
 function start_editor(){
@@ -345,9 +345,8 @@ class TextEditor{
 				document.body.appendChild(s);
 				s.addEventListener("load", ()=>{this.ace();});
 			}
-		} else if (this.$m==="exit"){
-			const f = $QS('input[name="new_name"]').value;
-			if(f.endsWith(".csv") || f.endsWith(".tsv")){
+		} else if (this.#m==="exit"){
+			if (/(\.csv|\.tsv)$/i.test($QS('input[name="new_name"]').value)){
 				this.#p.remove();
 				this.#ae.remove();
 				if(this.#mf==="ace") $ID("text").value=this.#h.getValue();

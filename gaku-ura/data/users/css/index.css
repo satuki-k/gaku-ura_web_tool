@@ -17,6 +17,9 @@ h1 label{
 #exit{
 	color:#fff;
 }
+#editor, textarea{
+	font-family:monospace;
+}
 select, option{
 	font-size:1em;
 	background:#fffa;
