@@ -6,7 +6,7 @@
  * phpはfastcgi動作確認を行っていません。
 */
 #gaku-ura標準lib
-const GAKU_URA_VERSION = '9.9.10_php';
+const GAKU_URA_VERSION = '9.9.11_php';
 const WEEK_LIST = [
 	'ja'=>['日','月','火','水','木','金','土'],
 	'en'=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
@@ -137,16 +137,15 @@ function unlink_by_date(string $dir, int $ds):void{
 	}
 }
 #パス一覧再帰取得
-function path_list(string $dir):array{
+function path_list(string $dir, array $skip=[]):array{
 	$dir = rreplace($dir,'/');
-	if(!is_dir($dir)) return [$dir];
+	if(!is_dir($dir)) return [];
 	$l = [];
 	foreach (scandir($dir) as $d){
-		if ($d!=='.' && $d!=='..'){
-			$f = $dir.'/'.$d;
-			$l[] = $f;
-			if(is_dir($f)) $l=array_merge($l,path_list($f));
-		}
+		$f = $dir.'/'.$d;
+		if($d==='.'||$d==='..'||in_array($f,$skip,true)) continue;
+		$l[] = $f;
+		if(is_dir($f)) $l=array_merge($l,path_list($f,$skip));
 	}
 	return $l;
 }
@@ -217,58 +216,57 @@ function file_extract(string $file, string $to):bool{
 	return false;
 }
 #ファイル圧縮
-function file_compress(string $file, string $type, ?string $to):bool{
+function file_compress(string $file, string $type, ?string $to=null, array $skip=[]):bool{
 	$file = rreplace($file, '/');
 	$tp = lreplace($type, '.');
-	$t = '';
-	if ($to === null){
+	$t = ($to??'').'/'.basename($file);
+	if (!$to){
 		$t = tempnam(sys_get_temp_dir(),'_');
-		if(!$t) return false;
-	} else {
-		$t = $to.'/'.basename($file);
-		if (str_ends_with(strtolower($to), strtolower($tp))){
-			$d = dirname($to);
-			if(!file_exists($to)&&!file_exists($d)) mkdir($d,0777,true);
-			$t = rreplace($to, '.'.$tp);
-		} elseif (!file_exists($to)){
-			mkdir($to, 0777, true);
-		}
+		if(!$t||!unlink($t)) return false;
+		$t .= '.'.$tp;
+	} elseif (str_ends_with(strtolower($to), strtolower($tp))){
+		$d = dirname($to);
+		if(!file_exists($to)&&!file_exists($d)) mkdir($d,0777,true);
+	} elseif (!file_exists($to)){
+		mkdir($to, 0777, true);
+		$t .= '.'.$tp;
 	}
 	try{
 		if ($tp === 'tar.gz'){
-			$t .= '.tar';
-			$p = new PharData($t);
-			$p->buildFromDirectory($file);
-			$p->compress(Phar::GZ);
-			$t .= '.gz';
-		} elseif ($tp === 'zip'){
-			$t .= '.zip';
-			$z = new ZipArchive;
-			$r = $z->open($t, ZipArchive::CREATE|ZipArchive::OVERWRITE);
-			if (is_file($file)){
-				$z->addFile($file, basename($file));
-			} else {
-				foreach (path_list($file) as $p){
-					$d = lreplace(substr($p,strlen($file)),'/');
-					is_dir($p)?$z->addEmptyDir($d):$z->addFile($p, $d);
+			$p = new PharData(rreplace($t,'.gz'));
+			if (is_dir($file)){
+				foreach (path_list($file,$skip) as $i){
+					$d = lreplace(substr($i,strlen($file)),'/');
+					is_dir($i)?$p->addEmptyDir($d):$p->addFile($i,$d);
 				}
+			} else {
+				$p->addFile($file,basename($file));
+			}
+			$p->compress(Phar::GZ);
+		} elseif ($tp === 'zip' && class_exists('ZipArchive')){
+			$z = new ZipArchive;
+			$z->open($t, ZipArchive::CREATE|ZipArchive::OVERWRITE);
+			if (is_dir($file)){
+				foreach (path_list($file,$skip) as $i){
+					$d = lreplace(substr($i,strlen($file)),'/');
+					is_dir($i)?$z->addEmptyDir($d):$z->addFile($i,$d);
+				}
+			} else {
+				$z->addFile($file,basename($file));
 			}
 			if(!$z->close()) return false;
 		} else {
 			return false;
 		}
-		if ($to === null){
-			header('content-type:'.mime_content_type($t));
-			header('Content-Disposition:attachment;filename="'.basename($file).'.'.$tp.'"');
-			header('Content-Length:'.filesize($t));
-			$f = fopen($t, 'rb');
-			fpassthru($f);
-			fclose($f);
-			unlink($t);
-		}
-		return true;
-	}catch(Exception $e){}
-	return false;
+	}catch(Exception$e){return false;}
+	if (!$to){
+		header('content-type:'.mime_content_type($t));
+		header('Content-Disposition:attachment;filename="'.basename($file).'.'.$tp.'"');
+		header('Content-Length:'.filesize($t));
+		readfile($t);
+		unlink($t);
+	}
+	return true;
 }
 #ディレクトリ再帰削除
 function rmdir_all(string $dir):void{
@@ -373,11 +371,14 @@ function js_out(string $file, bool $minify=true):string{
 	} elseif (is_file($file)){
 		$l = [$file];
 	}
+	$ls = '';
 	foreach ($l as $f){
 		$j = file_get_contents($f);
 		if(subrpos($o,';',$j)==='notminify') $minify=false;
 		remove_comment_rows($j, $o, ';');
 		if ($minify){
+			$p = subrpos('/*!','*/',$j);
+			if($p!=='') $ls.="/*!\n(This comment was moved to file header)".$p."*/\n";
 			remove_comment_rows($j);
 			$t = '';
 			foreach (explode("\n",$j) as $i){
@@ -398,7 +399,7 @@ function js_out(string $file, bool $minify=true):string{
 			$r .= $j;
 		}
 	}
-	return $r;
+	return $ls.$r;
 }
 #全ての不可視文字はfalse
 function not_empty(string $s):bool{return str_replace(["\t","\v",' ','　'],'',row($s))!=='';}
@@ -656,7 +657,6 @@ class GakuUra{
 	}
 	#ライブラリのinclude
 	public function include_lib(string $code, string $mode):string{
-		remove_comment_rows($code);
 		$b = '#!include ';
 		$e = ';';
 		$a = [];

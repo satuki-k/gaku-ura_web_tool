@@ -9,4 +9,6 @@ HTMLElement.prototype.updateText = function(t){
 	if(this.textContent!==s.textContent) this.innerHTML=t;
 	s.remove();
 };
-
+HTMLElement.prototype.$QS = function(e){return this.querySelector(e);};
+HTMLElement.prototype.$QSA = function(e){return this.querySelectorAll(e);};
+HTMLElement.prototype.$ATTR = function(k,v=undefined){return v===undefined?this.getAttribute(k):this.setAttribute(k,v);};

@@ -328,8 +328,8 @@ function main(string $from):int{
 					if(!$user->permitted($conf->d_root.$nw,$user_data,true,false)) return $conf->not_found(false,'権限がありません。');
 					if(!file_exists($template_dir.$nw)) touch($template_dir.$nw);
 				}
-				if ($nw === '.htaccess'){
-					touch($current_dir.$nw);
+				if ($nw === '/.htaccess'){
+					if(!file_exists($current_dir.'/'.$nw)) touch($current_dir.'/'.$nw);
 				} elseif ($nw==='/sitemap.xml'){
 					$f = $template_dir.$nw;
 					$url_list = [''];
@@ -665,7 +665,7 @@ function main(string $from):int{
 				}
 				if ($editable){
 					$c = str_replace("\t",'&#9;',str_replace("\n",'&#10;',u8lf(h(file_get_contents($current_file)))));
-					$f .= '<p><label><textarea rows="25" name="content" id="text">'.$c.'</textarea></label></p>';
+					$f .= '<p><label><textarea name="content" id="text">'.$c.'</textarea></label></p>';
 				} elseif (str_starts_with($m,'image/')){
 					$f .= '<p><img style="max-width:100%;height:auto;" src="'.$d.'"></p>';
 				} elseif (str_starts_with($m,'audio/')){
@@ -675,7 +675,7 @@ function main(string $from):int{
 				}
 				$replace['FORM_AFTER'] = $is_async?'':$f;
 				$replace['DOWNLOAD'] = $d;
-				$u = mkurl($current_file, $conf);
+				$u = mkurl($current_file,$conf);
 				if($u!=='') $replace['WEB_OPEN']='<a href="'.$u.'" target="_blank">WEBで開く</a>';
 			}
 			$replace['CSRF_TOKEN'] = $conf->set_csrf_token('admin__'.$replace['SUBMIT_TYPE']);
@@ -696,7 +696,9 @@ function main(string $from):int{
 			$replace['DOWNLOAD'] = '?Dir='.$uri_dir.'&download';
 		} elseif (isset($_GET['download'])){
 			if(!$user->permitted($current_dir,$user_data,false,true)) return $conf->not_found(false,'権限がありません。');
-			if (!file_compress($current_dir, $_GET['type']??'tar.gz', null)){
+			$fl = [];
+			foreach(path_list($current_dir)as$i)if(!$user->permitted($i,$user_data))$fl[]=$i;
+			if (!file_compress($current_dir, $_GET['type']??'tar.gz',null,$fl)){
 				return $conf->not_found(false,'圧縮失敗');
 			}
 			return 0;

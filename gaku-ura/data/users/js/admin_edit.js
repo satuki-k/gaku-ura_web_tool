@@ -7,13 +7,17 @@
 const key_m = "gaku-ura_editor_mode";
 const key_f = "gaku-ura_editor_fontSize";
 const tprefix = "gaku-ura_table_";
-/*! ace (web)ace.c9.io !*/
+/*!
+ * This script uses ACE editor from CDN.
+ * ACE: https://ace.c9.io/
+ * CDN: https://cdnjs.cloudflare.com/ajax/libs/ace/1.45.2/ace.js
+*/
 const cdn_a = "https://cdnjs.cloudflare.com/ajax/libs/ace/1.45.2/ace.js";
 const popup = new POPUP();
 const mem_p = $QS('[name="new_path"]').value;
 const cd = (new URL(location)).searchParams.get("Dir")??"";
 const file = $QS('[name="name"]').value;
-const d = file.toLowerCase().endsWith(".csv")?",":"\t";
+const d = /\.csv$/i.test(file)?",":"\t";
 let cols = 0;
 let rows = 0;
 function start_editor(){
@@ -157,11 +161,11 @@ function table_editor(){
 						v.value = "";
 					}
 				}
-				j[1].setAttribute("mem", m.join(d));
+				j[1].$ATTR("mem", m.join(d));
 				j[1].name = "";
 				j[1].value = "復元";
 			} else {
-				const m = j[1].getAttribute("mem").split(d);
+				const m = j[1].$ATTR("mem").split(d);
 				for (let i=0;i < col;++i){
 					const v = $ID(tprefix+j[0]+","+i);
 					if(v&&m[i]!==undefined) v.value=m[i];
@@ -278,7 +282,6 @@ class TextEditor{
 		});
 		this.#f.value = s>0?s:18;
 		this.#ae.id = "editor";
-		this.#ae.style = "height:500px;z-index:0;";
 		this.#f.type = "number";
 		this.#f.style.width = "5em";
 		this.#w.type = "checkbox";
@@ -345,9 +348,8 @@ class TextEditor{
 				document.body.appendChild(s);
 				s.addEventListener("load", ()=>{this.ace();});
 			}
-		} else if (this.$m==="exit"){
-			const f = $QS('input[name="new_name"]').value;
-			if(f.endsWith(".csv") || f.endsWith(".tsv")){
+		} else if (this.#m==="exit"){
+			if (/(\.csv|\.tsv)$/i.test($QS('input[name="new_name"]').value)){
 				this.#p.remove();
 				this.#ae.remove();
 				if(this.#mf==="ace") $ID("text").value=this.#h.getValue();

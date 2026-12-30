@@ -132,13 +132,13 @@ index.plで呼び出すのは**mainではなくgMainに**なっていますが�
 * <span class="pg_function">get($file, $行番号):<b>string</b>\|<b>0</b></span> ファイルの指定した行番号を取り出します。改行は含まれません。範囲外アクセスなどは<span class="pg_type">0</span>となります。
 * <span class="pg_function">get_rows($file, $行番号):<b>array</b>\|<b>0</b></span> ファイルの指定した行番号以降すべてを配列として取り出します。それぞれ改行は含みません。ファイルが存在しなければ<span class="pg_type">0</span>となります。
 * <span class="pg_function">unlink_by_date($ディレクトリ, $しきい値)</span> 最終更新から、しきい値以上経過したファイルを削除します。ディレクトリは含みません。
-* <span class="pg_function">path_list($dir):<b>array</b></span> ディレクトリを再帰的に読み込み、パスの一次元配列を得ます。
-* <span class="pg_function">copy_path($dir, $to, @skip=[]):<b>bool</b></span> ディレクトリごとコピーします。(ファイルも可。)@skipには、上書きされたくないパス一覧を指定します。
+* <span class="pg_function">path_list($dir, @skip=()):<b>array</b></span> ディレクトリを再帰的に読み込み、パスの一次元配列を得ます。@skipで除外するパス一覧を指定できます。
+* <span class="pg_function">copy_path($dir, $to, @skip=()):<b>bool</b></span> ディレクトリごとコピーします。(ファイルも可。)@skipには、上書きされたくないパス一覧を指定します。
 * <span class="pg_function">file_extract($圧縮ファイル, $展開先):<b>bool</b></span> ファイルを展開します。展開出来なかった場合は<span class="pg_type">0</span>となります。
-* <span class="pg_function">file_compress($file, $type, $to=<b>undef</b>):<b>bool</b></span> ファイルを指定したタイプに圧縮します。失敗すると<span class="pg_type">0</span>を返します。$toが指定されないか<span class="pg_type">undef</span>の場合は一時ファイルに作成してダウンロードさせます。
+* <span class="pg_function">file_compress($file, $type, $to=<b>undef</b>, @skip=()):<b>bool</b></span> ファイルを指定したタイプに圧縮します。失敗すると<span class="pg_type">0</span>を返します。$toが指定されないか<span class="pg_type">undef</span>の場合は一時ファイルに作成してダウンロードさせます。@skipで除外するパス一覧を指定できます。
 * <span class="pg_function">rmdir_all($dir)</span> rm -r と同じように、ディレクトリが空でなくてもディレクトリを削除します。
 * <span class="pg_function">read_conf($file):<b>hash</b></span> ini形式のファイルを読み込んで連想配列にします。
-* <span class="pg_function">write_conf($file,$key,$value,$section=''):<b>bool</b></span> ini形式のファイルの値を書き換え、または追加します。追加の場合は$sectionの直下に追記されます。$sectionが見つからない、未設定の場合は、ファイルの末尾に追記されます。
+* <span class="pg_function">write_conf($file,$key,$value,$section=<s>''</s>):<b>bool</b></span> ini形式のファイルの値を書き換え、または追加します。追加の場合は$sectionの直下に追記されます。$sectionが見つからない、未設定の場合は、ファイルの末尾に追記されます。
 * <span class="pg_function">pass($pw):<b>string</b></span> sha256ハッシュ化します。$pwが空のときはハッシュ化しません。
 * <span class="pg_function">remove_comment_rows($code, $開始=<s>'/\*'</s>, 終了=<s>'\*/'</s>):<b>string</b></span> すべてのコメントアウトを除去します。(**破壊的関数です。**) **文字列リテラルなどは無視されます。**
 * <span class="pg_function">css_out($file):<b>string</b></span> cssを軽量化します。

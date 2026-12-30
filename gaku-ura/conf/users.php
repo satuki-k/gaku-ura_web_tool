@@ -187,8 +187,11 @@ class GakuUraUser{
 			(
 				(
 					str_starts_with($file,$this->user_dir.'/'.self::TABLE_NAME)||
+					str_starts_with($file,$this->message_dir)||
+					str_starts_with($file,$this->mail_dir)||
+					str_starts_with($file,dirname(__DIR__).'/session')||
 					(str_starts_with($file,$this->user_dir)&&str_ends_with($file,'.log'))||
-					($write&&$file===$this->c->config_file)
+					$file===$this->c->config_file
 				)
 				&&$user_data['admin']<4
 			)

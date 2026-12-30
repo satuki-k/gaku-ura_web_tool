@@ -64,42 +64,38 @@ async function dg(e){
 	if(e.type!=="dragleave") pd(e);
 	document.body.style.background = e.type==="dragover"?"#eef":b;
 	if(!e.type==="drop") return;
-	if(move_file)return popup.alert("別の操作を実行中です。");
+	if(move_file) return popup.alert("別の操作を実行中です。");
 	const l = e.dataTransfer.files;
-	if(l.length) prs("uploading files...");
-	let n = 0;
-	for (let c=0,i=0;i < l.length;++i,++c){
+	if(!l.length) return;
+	prs("uploading files...");
+	let c = 0;
+	for (const f of e.dataTransfer.files){
 		move_file = 1;
-		const f = l[i];
-		if(f.type===""&&(f.size===0||f.size===4096)){
-			await popup.alert("フォルダを検出しました。手動入力してください。");
-			if (!n || (await popup.confirm("複数のフォルダはアップロード出来ません。すでに添付したフォルダを破棄しますか。"))){
-				$ID("folder").click();
-				n++;
-			} else {
-				const j = $ID("name");
-				$ID("new").value = "folder";
-				if(j.value!=="") j.value+="\\";
-				j.value += f.name;
-			}
-			continue;
-		}
 		if (c === maxfc){
 			if(await popup.confirm("ファイル数が多いです。ここまでか、これ以降のどちらを投稿しますか?<br>(ここから:"+f.name+")","ここまで","これ以降")) break;
 			$ID("files").innerHTML = "";
 			c = 0;
 		}
-		const p = $HTML("input");
-		const d = new DataTransfer();
-		p.type = "file";
-		p.name = "file"+i;
-		p.style.display = "none";
-		d.items.add(f);
-		p.files = d.files;
-		$ID("files").appendChild(p);
+		if (f.type===""&&(f.size===0||f.size===4096)){
+			if (await popup.confirm("フォルダ<b>'"+f.name+"'</b>は手動で入力する必要があります。<br>「入力する」を選ぶと、選択したフォルダのみアップロードします。<br>「キャンセル」を選ぶと、このフォルダはスキップします。","入力する","キャンセル")){
+				$ID("folders").click();
+			}
+			continue;
+		} else {
+			const p = $HTML("input");
+			const d = new DataTransfer();
+			p.type = "file";
+			p.name = "f"+c;
+			p.style.display = "none";
+			d.items.add(f);
+			p.files = d.files;
+			$ID("files").append(p);
+		}
+		++c;
 	}
-	if(n) await popup.alert("確認");
-	if((await reload_csrf("csrf_token"))&&l.length>0) sc();
+	if(move_file&&await popup.confirm(c+"個のファイルをアップロードします。")) return sc();
+	prs(0);
+	move_file = 0;
 }
 function mclose(e){
 	g.style.display="none";
@@ -136,10 +132,10 @@ function fm(){
 }
 function mv(e){
 	pd(e);
-	const r = f.querySelector(".select_row");
-	const a = r.querySelector(".file_name");
+	const r = f.$QS(".select_row");
+	const a = r.$QS(".file_name");
 	const fname = a.textContent;
-	const ed = r.querySelector(".edit_link");
+	const ed = r.$QS(".edit_link");
 	const n = $HTML("input");
 	const l = $HTML("tr");
 	const d = $HTML("td");
@@ -181,7 +177,7 @@ async function rm(e, s){
 	move_file = 1;
 	const n = [];
 	s.forEach((i)=>{
-		const a = i.querySelector(".file_name");
+		const a = i.$QS(".file_name");
 		n.push(a.innerHTML);
 	});
 	if (!(await popup.confirm('<div style="overflow-y:scroll;max-height:50vh;">'+n.join("　")+"</div> を削除しますか？ 実行すると<b>停止できません。</b>"))){
@@ -189,7 +185,7 @@ async function rm(e, s){
 	}
 	prs("removing files...");
 	for (let i = 0;i < s.length;++i){
-		if (await edit_s(s[i].querySelector(".edit_link").href,"remove","yes")){
+		if (await edit_s(s[i].$QS(".edit_link").href,"remove","yes")){
 			s[i].remove();
 			fm();
 		}
@@ -203,12 +199,12 @@ async function extract(e, s){
 	move_file = 1;
 	const n = [];
 	s.forEach((i)=>{
-		const a = i.querySelector('.file_name');
+		const a = i.$QS('.file_name');
 		n.push(a.innerHTML);
 	});
 	prs("extracting files...");
 	for (let i = 0;i < s.length;++i){
-		await edit_s(s[i].querySelector(".edit_link").href, "extract", "yes");
+		await edit_s(s[i].$QS(".edit_link").href, "extract", "yes");
 		fm();
 	}
 	move_file = 0;
@@ -220,7 +216,7 @@ function mopen(e){
 	pd(e);
 	if(move_file) return popup.alert("別の操作を実行中です。");
 	if(g.style.display!=="none") mclose(e);
-	const s = f.querySelectorAll(".select_row");
+	const s = f.$QSA(".select_row");
 	const cd = (new URL(location)).searchParams.get("Dir")??"";
 	const qd = "?Dir="+cd;
 	const m = {
@@ -232,14 +228,14 @@ function mopen(e){
 		m.rm = 1;
 		m.extract = 1;
 		s.forEach((i)=>{
-			const a = i.querySelector(".file_name");
-			if(a.getAttribute("class")==="dir"||!{EXTRACT_TYPE}.test(a.textContent)) m.extract=0;
+			const a = i.$QS(".file_name");
+			if(a.classList.contains("dir")||!{EXTRACT_TYPE}.test(a.textContent)) m.extract=0;
 		});
 	} else if (s && s.length){
-		const a = s[0].querySelector(".file_name");
-		const a2 = s[0].querySelector(".edit_link");
+		const a = s[0].$QS(".file_name");
+		const a2 = s[0].$QS(".edit_link");
 		const _d = a.classList.contains("dir");
-		const u = a.getAttribute("url");
+		const u = a.$ATTR("url");
 		m.h = a.textContent;
 		if (_d){
 			m.o = ["📂開く",a.href];
@@ -286,6 +282,7 @@ function mopen(e){
 		o.addEventListener("click", mclose);
 	}
 	g.style.display = "block";
+	g.$QS("a").focus();
 	g.style.left = Math.min(e.pageX-scrollX,innerWidth-g.offsetWidth)+"px";
 	g.style.top = Math.min(e.pageY-scrollY,innerHeight-g.offsetHeight)+"px";
 }

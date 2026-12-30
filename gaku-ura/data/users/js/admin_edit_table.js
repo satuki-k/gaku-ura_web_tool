@@ -84,12 +84,12 @@ function mkt(e){
 					if ((e.keyCode===8||e.keyCode===46)&&p.value===""&&tbody.children.length>1){
 						e.preventDefault();
 						tr.remove();
-						tbody.querySelector('input').focus();
+						tbody.$QS('input').focus();
 					}
 				});
 			}
 			tr.append(td);
-			tr.querySelector('input').focus();
+			tr.$QS('input').focus();
 		});
 		tbody.append(tr);
 	};
@@ -122,7 +122,7 @@ function mkt(e){
 			const col = [];
 			col_list.forEach((k)=>{
 				const j = remove_comment_rows(k, "(", ")");
-				const v = c[i].querySelector((j==="select"?j:"input")+'[name="'+k+'"]');
+				const v = c[i].$QS((j==="select"?j:"input")+'[name="'+k+'"]');
 				//最初の項目は必須
 				if (disable || !v || (k===col_list[0]&&v.value==="")){
 					return disable = 1;

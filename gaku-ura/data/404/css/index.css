@@ -4,7 +4,7 @@ html, body{
 	background:#043;
 	color:#fefefe;
 }
-a, a:visited{
+a, a:visited, .n a{
 	color:#ff0;
 	text-decoration:underline wavy;
 }

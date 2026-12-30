@@ -3,44 +3,62 @@
 <!include admin.js>
 <!option css_standalone 1>
 <h1>{TITLE}</h1>
+<input type="hidden" id="max_file_uploads" value="{MAX_FILE_UPLOADS}">
+<form method="POST" enctype="multipart/form-data" id="form">
+	<input type="hidden" name="csrf_token" value="{CSRF_TOKEN}">
+	<input type="hidden" name="submit_type" value="new">
+	<span id="fparea"></span>
+	<div class="optg">
+		<span>create new</span>
+		<label>
+			type
+			<select name="new" id="new">
+				<optgroup label="新規作成">
+				<option value="folder">フォルダ [folder]</option>
+				<option value="file">ファイル [file]</option>
+				<optgroup label="テンプレートから作成">
+				<option value="php">PHP</option>
+				<option value="html">html</option>
+				<option value="css">css</option>
+				<option value="js">Javascript</option>
+				<option value="pl">perl</option>
+				<option value="py">python3</option>
+				<option value="db">SQLite DB</option>
+				<optgroup label="特別なファイル">
+				<option value=".htaccess">.htaccess</option>
+				<option value="/sitemap.xml">/sitemap.xml</option>
+				<option value="/robots.txt">/robots.txt</option>
+			</select>
+		</label>
+		<label id="new_name">
+			name
+			<input type="text" name="name" id="name" autocomplete="off">
+		</label>
+	</div>
+	<div class="optg">
+		<span>upload</span>
+		<label id="files">
+			<ruby><rb>ﾌｧｲﾙﾞ</rb><rt>file</rt></ruby>
+			<input type="file" name="file0" id="file">
+		</label>
+		&nbsp;
+		<label id="folders">
+			<ruby><rb>ﾌｫﾙﾀﾞ</rb><rt>folder</rt></ruby>
+			<input type="file" name="folder[]" id="folder" webkitdirectory multiple>
+		</label>
+	</div>
+	<div class="optg">
+		<span>view</span>
+		<label>
+			<ruby><rb>グループ</rb><rt>group</rt></ruby>
+			<select name="group" id="group">{GROUP}</select>
+		</label>
+	</div>
+	<label><button type="submit">O K</button></label>
+</form>
 <p><!include custom/admin_shortcut.html></p>
 <table>
 	<thead>
-		<tr>
-			<th colspan="4">
-				<input type="hidden" name="max_file_uploads" id="max_file_uploads" value="{MAX_FILE_UPLOADS}">
-				<form method="POST" enctype="multipart/form-data" id="form">
-					<input type="hidden" name="csrf_token" value="{CSRF_TOKEN}">
-					<input type="hidden" name="submit_type" value="new">
-					<span id="fparea"></span>
-					<label><ruby><rb>新規</rb><rt>new</rt></ruby>
-						<select name="new" id="new">
-							<option value="folder">フォルダ</option>
-							<option value="file">ファイル</option>
-							<option value="php">PHP</option>
-							<option value="html">html</option>
-							<option value="css">css</option>
-							<option value="js">Javascript</option>
-							<option value="pl">perl</option>
-							<option value="py">python3</option>
-							<option value="db">SQLite DB</option>
-							<option value=".htaccess">.htaccess</option>
-							<option value="/sitemap.xml">/sitemap.xml</option>
-							<option value="/robots.txt">/robots.txt</option>
-						</select>
-					</label>
-					<label id="new_name"><ruby><rb>名前</rb><rt>name</rt></ruby><input type="text" name="name" id="name" autocomplete="off"></label>
-					<span>　</span>
-					<label id="files"><ruby><rb>ﾌｧｲﾙをｱｯﾌﾟﾛｰﾄﾞ</rb><rt>upload file</rt></ruby><input type="file" name="file0" id="file"></label>
-					<span> </span>
-					<label id="folders"><ruby><rb>ﾌｫﾙﾀﾞをｱｯﾌﾟﾛｰﾄﾞ</rb><rt>upload folder</rt></ruby><input type="file" name="folder[]" id="folder" webkitdirectory multiple></label>
-					<span> </span>
-					<label><ruby><rb>グループ</rb><rt>group</rt></ruby><select name="group" id="group">{GROUP}</select></label>
-					<span> </span>
-					<label><button type="submit">O K</button></label>
-				</form>
-			</th>
-		</tr>
 		<tr><td colspan="4">{SHORTCUT}</td></tr>
 		<tr><td colspan="4">{PATH}</td></tr>
 		<tr>
