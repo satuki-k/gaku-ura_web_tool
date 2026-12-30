@@ -665,7 +665,7 @@ function main(string $from):int{
 				}
 				if ($editable){
 					$c = str_replace("\t",'&#9;',str_replace("\n",'&#10;',u8lf(h(file_get_contents($current_file)))));
-					$f .= '<p><label><textarea rows="25" name="content" id="text">'.$c.'</textarea></label></p>';
+					$f .= '<p><label><textarea name="content" id="text">'.$c.'</textarea></label></p>';
 				} elseif (str_starts_with($m,'image/')){
 					$f .= '<p><img style="max-width:100%;height:auto;" src="'.$d.'"></p>';
 				} elseif (str_starts_with($m,'audio/')){

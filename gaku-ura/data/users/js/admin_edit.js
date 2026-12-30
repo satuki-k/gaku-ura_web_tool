@@ -278,7 +278,6 @@ class TextEditor{
 		});
 		this.#f.value = s>0?s:18;
 		this.#ae.id = "editor";
-		this.#ae.style = "height:500px;z-index:0;";
 		this.#f.type = "number";
 		this.#f.style.width = "5em";
 		this.#w.type = "checkbox";

@@ -19,6 +19,11 @@ h1 label{
 }
 #editor, textarea{
 	font-family:monospace;
+	height:500px;
+	z-index:0;
+}
+#query{
+	height:5em;
 }
 select, option{
 	font-size:1em;
@@ -66,8 +71,7 @@ tbody a, tbody a:hover{
 }
 
 textarea{
-	width:99%;
-	max-height:400px;
+	width:100%;
 	tab-size:4;
 	background:#fff;
 }
@@ -79,6 +83,22 @@ button{
 }
 button:hover{
 	background:#fff;
+}
+
+.optg{
+	border:solid 1px #555;
+	display:inline-block;
+	padding:.7em;
+	margin:.4em .2em;
+	position:relative;
+}
+.optg > span{
+	font-size:.7em;
+	position:absolute;
+	top:-.8em;
+	left:1em;
+	background:#ffc;
+	padding:0 .4em;
 }
 
 /* file一覧 */
@@ -138,6 +158,13 @@ button:hover{
 	color:#111;
 	margin:.2em;
 	display:block;
+}
+.cmenu a:hover{
+	background:#0ae;
+	color:#fff;
+}
+.cmenu a:focus{
+	outline:0;
 }
 .blue_btn{
 	color:#fff;

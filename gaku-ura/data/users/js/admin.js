@@ -64,42 +64,38 @@ async function dg(e){
 	if(e.type!=="dragleave") pd(e);
 	document.body.style.background = e.type==="dragover"?"#eef":b;
 	if(!e.type==="drop") return;
-	if(move_file)return popup.alert("別の操作を実行中です。");
+	if(move_file) return popup.alert("別の操作を実行中です。");
 	const l = e.dataTransfer.files;
-	if(l.length) prs("uploading files...");
-	let n = 0;
-	for (let c=0,i=0;i < l.length;++i,++c){
+	if(!l.length) return;
+	prs("uploading files...");
+	let c = 0;
+	for (const f of e.dataTransfer.files){
 		move_file = 1;
-		const f = l[i];
-		if(f.type===""&&(f.size===0||f.size===4096)){
-			await popup.alert("フォルダを検出しました。手動入力してください。");
-			if (!n || (await popup.confirm("複数のフォルダはアップロード出来ません。すでに添付したフォルダを破棄しますか。"))){
-				$ID("folder").click();
-				n++;
-			} else {
-				const j = $ID("name");
-				$ID("new").value = "folder";
-				if(j.value!=="") j.value+="\\";
-				j.value += f.name;
-			}
-			continue;
-		}
 		if (c === maxfc){
 			if(await popup.confirm("ファイル数が多いです。ここまでか、これ以降のどちらを投稿しますか?<br>(ここから:"+f.name+")","ここまで","これ以降")) break;
 			$ID("files").innerHTML = "";
 			c = 0;
 		}
-		const p = $HTML("input");
-		const d = new DataTransfer();
-		p.type = "file";
-		p.name = "file"+i;
-		p.style.display = "none";
-		d.items.add(f);
-		p.files = d.files;
-		$ID("files").appendChild(p);
+		if (f.type===""&&(f.size===0||f.size===4096)){
+			if (await popup.confirm("フォルダ<b>'"+f.name+"'</b>は手動で入力する必要があります。<br>「入力する」を選ぶと、選択したフォルダのみアップロードします。<br>「キャンセル」を選ぶと、このフォルダはスキップします。","入力する","キャンセル")){
+				$ID("folders").click();
+			}
+			continue;
+		} else {
+			const p = $HTML("input");
+			const d = new DataTransfer();
+			p.type = "file";
+			p.name = "f"+c;
+			p.style.display = "none";
+			d.items.add(f);
+			p.files = d.files;
+			$ID("files").append(p);
+		}
+		++c;
 	}
-	if(n) await popup.alert("確認");
-	if((await reload_csrf("csrf_token"))&&l.length>0) sc();
+	if(move_file&&await popup.confirm(c+"個のファイルをアップロードします。")) return sc();
+	prs(0);
+	move_file = 0;
 }
 function mclose(e){
 	g.style.display="none";
@@ -286,6 +282,7 @@ function mopen(e){
 		o.addEventListener("click", mclose);
 	}
 	g.style.display = "block";
+	g.querySelector("a").focus();
 	g.style.left = Math.min(e.pageX-scrollX,innerWidth-g.offsetWidth)+"px";
 	g.style.top = Math.min(e.pageY-scrollY,innerHeight-g.offsetHeight)+"px";
 }

@@ -21,6 +21,7 @@ class POPUP{
 	}
 	/* 通常の警告 */
 	async alert(msg, ok="はーい( ´ ▽ ` )ﾉ"){
+		if(this.#w.style.display!=="none") return;
 		this.apear();
 		const p = $HTML("p");
 		const b = $HTML("button");
@@ -52,6 +53,7 @@ class POPUP{
 	}
 	/* 質問 */
 	async confirm(msg, yes="うん分かった", no="い、、、嫌じゃ"){
+		if(this.#w.style.display!=="none") return false;
 		this.apear();
 		const p = $HTML("p");
 		const y = $HTML("button");
