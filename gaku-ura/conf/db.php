@@ -28,7 +28,7 @@ class GakuUraSQL{
 						$fp = fopen($this->dbname, 'r');
 						$l = fgets($fp);
 						fclose($fp);
-						if ($l!=='' && !str_starts_with($l, 'SQLite format ')){
+						if (trim($l)!=='' && !str_starts_with($l, 'SQLite format ')){
 							$this->error_msg = 'is not DB file';
 							$this->is_connect = false;
 						}

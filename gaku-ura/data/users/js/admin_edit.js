@@ -7,7 +7,11 @@
 const key_m = "gaku-ura_editor_mode";
 const key_f = "gaku-ura_editor_fontSize";
 const tprefix = "gaku-ura_table_";
-/*! ace (web)ace.c9.io !*/
+/*!
+ * This script uses ACE editor from CDN.
+ * ACE: https://ace.c9.io/
+ * CDN: https://cdnjs.cloudflare.com/ajax/libs/ace/1.45.2/ace.js
+*/
 const cdn_a = "https://cdnjs.cloudflare.com/ajax/libs/ace/1.45.2/ace.js";
 const popup = new POPUP();
 const mem_p = $QS('[name="new_path"]').value;
@@ -157,11 +161,11 @@ function table_editor(){
 						v.value = "";
 					}
 				}
-				j[1].setAttribute("mem", m.join(d));
+				j[1].$ATTR("mem", m.join(d));
 				j[1].name = "";
 				j[1].value = "復元";
 			} else {
-				const m = j[1].getAttribute("mem").split(d);
+				const m = j[1].$ATTR("mem").split(d);
 				for (let i=0;i < col;++i){
 					const v = $ID(tprefix+j[0]+","+i);
 					if(v&&m[i]!==undefined) v.value=m[i];

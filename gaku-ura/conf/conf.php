@@ -371,11 +371,14 @@ function js_out(string $file, bool $minify=true):string{
 	} elseif (is_file($file)){
 		$l = [$file];
 	}
+	$ls = '';
 	foreach ($l as $f){
 		$j = file_get_contents($f);
 		if(subrpos($o,';',$j)==='notminify') $minify=false;
 		remove_comment_rows($j, $o, ';');
 		if ($minify){
+			$p = subrpos('/*!','*/',$j);
+			if($p!=='') $ls.="/*!\n(This comment was moved to file header)".$p."*/\n";
 			remove_comment_rows($j);
 			$t = '';
 			foreach (explode("\n",$j) as $i){
@@ -396,7 +399,7 @@ function js_out(string $file, bool $minify=true):string{
 			$r .= $j;
 		}
 	}
-	return $r;
+	return $ls.$r;
 }
 #全ての不可視文字はfalse
 function not_empty(string $s):bool{return str_replace(["\t","\v",' ','　'],'',row($s))!=='';}
@@ -654,7 +657,6 @@ class GakuUra{
 	}
 	#ライブラリのinclude
 	public function include_lib(string $code, string $mode):string{
-		remove_comment_rows($code);
 		$b = '#!include ';
 		$e = ';';
 		$a = [];

@@ -14,7 +14,7 @@ async function reload_csrf(name){
 		if(!f) return;
 		const h = $HTML("div");
 		h.innerHTML = "<form "+f+"</form>";
-		h.querySelectorAll('input[type="hidden"]').forEach((k)=>{
+		h.$QSA('input[type="hidden"]').forEach((k)=>{
 			if(k.name===e.name&&k.type===e.type) e.value=k.value;
 		});
 		return true;

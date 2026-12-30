@@ -328,8 +328,8 @@ function main(string $from):int{
 					if(!$user->permitted($conf->d_root.$nw,$user_data,true,false)) return $conf->not_found(false,'権限がありません。');
 					if(!file_exists($template_dir.$nw)) touch($template_dir.$nw);
 				}
-				if ($nw === '.htaccess'){
-					touch($current_dir.$nw);
+				if ($nw === '/.htaccess'){
+					if(!file_exists($current_dir.'/'.$nw)) touch($current_dir.'/'.$nw);
 				} elseif ($nw==='/sitemap.xml'){
 					$f = $template_dir.$nw;
 					$url_list = [''];
