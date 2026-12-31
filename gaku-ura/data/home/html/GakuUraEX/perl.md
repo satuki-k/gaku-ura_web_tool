@@ -360,12 +360,12 @@ $g->finish();
 /js/index.pmと/css/index.pmが、このファイルを使います。
 <a href="?Page=GakuUraEX::php#src">仕様はphp版と同じです。</a>
 
-## main/index.pm<!id index>
+## main/main.pm<!id main>
 ブログのような機能があります。
 <a href="?Page=GakuUraEX::php#index">仕様はphp版と同じです。</a>
 
 
-## main/users.php<!id main_users>
+## main/users.pm<!id main_users>
 /users、/users/login、/users/login/regist、/users/admin、/users/mail にあるそれぞれのindex.pmがこのファイルを読み込みます。
 <a href="?Page=GakuUraEX::php#main_users">仕様はphp版と同じです。</a>
 

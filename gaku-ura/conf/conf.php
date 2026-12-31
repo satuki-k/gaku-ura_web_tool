@@ -1,12 +1,6 @@
 <?php
-/*
- * exitの代わりにquitを使ってください。
- * SET_FASTCGI()でquitでもプロセス終了しないようになります。
- * 既存コードの修正は不要です。
- * phpはfastcgi動作確認を行っていません。
-*/
 #gaku-ura標準lib
-const GAKU_URA_VERSION = '9.9.11_php';
+const GAKU_URA_VERSION = '9.9.12_php';
 const WEEK_LIST = [
 	'ja'=>['日','月','火','水','木','金','土'],
 	'en'=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat']

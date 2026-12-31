@@ -17,6 +17,9 @@ gaku-ura/conf/gaku-ura.conf に設定出来る項目です。
 | header_strict | 0または1 | <span class="pg_type">1</span> | その他のセキュリティー関連のヘッダーを出力するか設定 | <span class="pg_type">0</span> |
 | u_root | <span class="pg_str">"string"</span> | <span class="pg_str">"/"</span> | サブディレクトリ用 **http://example.com/** 直下ではなく**http://example.com/test/** のような公開をする場合は値を「<span class="pg_str">"/test/"</span>」にする | <span class="pg_str">"/may/"</span> |
 | localhost | 0または1 | <span class="pg_type">0</span> | localhostのみアクセス可能にする設定。1で有効化。**gaku-ura9.8.9**以降から実装。 | |
+| dist_dir | <span class="pg_str">"string"</span> | <span class="pg_str">"dist"</span> | 静的サイト版でのみ有効な設定です。出力先のディレクトリ名を指定します。 | |
+| public_dir | <span class="pg_str">"string"</span> | <span class="pg_str">"public"</span> | 静的サイト版でのみ有効な設定です。このディレクトリの内容はそのまま出力先にコピーされます。 | |
+| src_dir | <span class="pg_str">"string"</span> | <span class="pg_str">"src"</span> | 静的サイト版でのみ有効な設定です。cssやjsファイルを保管する場所の指定。 | |
 | <span class="pg_type">[404]</span> |
 | error.moved_list | <span class="pg_type">"dict"</span> | <span class="pg_str">""</span> | 移動したページ(URL対応表。クオーテーション付きで空白区切り。[エラーになるURI]=>[誘導先URI]の形式) | <span class="pg_str">"/bbs.php=>/bbs/ /board.php=>/bbs/board/ /bbs/board.php=>/bbs/board/?Board=1"</span> |
 | <span class="pg_type">[upgrade]</span> |
@@ -52,6 +55,7 @@ gaku-ura/conf/gaku-ura.conf に設定出来る項目です。
 | <span class="pg_type">[seo]</span> |
 | seo.enable | 0または1 | <span class="pg_type">0</span> | ld+json自動生成の有効化(未指定と0は無効) | <span class="pg_type">1</span> |
 | seo.author | <span class="pg_type">"list"</span> | | 「タイプ, 作者」の形式 | <span class="pg_str">"Person, 早月"</span> |
+| seo.domain | <span class="pg_type">"string"</span> | | 公開するサイトのドメイン(末尾にスラッシュを付ける) | <span class="pg_str">"http://example.com/"</span> |
 
 ## upgrade.ignoreの活用方法<!id upgrade.ignore>
 **upgrade.ignore**を設定する、そのファイルや階層以下の全てのファイルは勝手に変更されなくなります。
